@@ -13,9 +13,10 @@ cats={
 "Digital Privacy":["privacy settings","data minimization","device security","metadata awareness","secure backups","identity exposure","account recovery","consent and monitoring","data access requests","privacy review"],
 "Security News":["advisory review","patch prioritization","incident lessons","vulnerability disclosure","vendor notices","threat intelligence","security metrics","business continuity","supply-chain risk","security governance"],
 "Offshore Legal Topics":["jurisdiction research","company records","beneficial ownership rules","cross-border compliance","document verification","professional advice","sanctions screening","tax-residency basics","legal process","record retention"]}
-angles=["A practical checklist","A beginner guide","Common mistakes to avoid","Questions to ask a professional","How to document your findings","A risk-based approach","What records can and cannot show","Planning a responsible review","How to evaluate evidence","A step-by-step overview"]
+angles=["A practical overview","A beginner guide","Common mistakes to avoid","Questions to ask a professional","How to document your findings","A risk-based approach","What records can and cannot show","Planning a responsible review","How to evaluate evidence","A step-by-step overview"]
 def slug(s): return re.sub(r"[^a-z0-9]+","-",s.lower()).strip("-")
 def e(s): return html.escape(s,quote=True)
+def clean_title(s): return re.sub(r"(?i)^a\s+pr(?:i|a)ctical\s+(?:field\s+guide|checklist)\s*[:—-]?\s*", "", s).strip()
 def page(title,cat,topic,slug,n,include_service_guidance=False):
  desc="Practical guidance on "+topic+", evidence quality, responsible research, legal scope and privacy."
  paras=[
@@ -48,7 +49,7 @@ blog=Path("blog");blog.mkdir(exist_ok=True); items=[];n=0
 for cat,topics in cats.items():
  count=100
  for i in range(count):
-  n+=1;topic=topics[i%len(topics)];title=angles[(i//len(topics))%len(angles)]+": "+topic.title()+" — "+cat; sl=slug(title+" "+str(n))
+  n+=1;topic=topics[i%len(topics)];title=clean_title(angles[(i//len(topics))%len(angles)]+": "+topic.title()+" — "+cat); sl=slug(title+" "+str(n))
   d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n),encoding="utf-8")
   items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":"Practical guidance on "+topic+", evidence quality, responsible research and privacy."})
 
@@ -94,7 +95,7 @@ for cat, cfg in extra_series.items():
         topic = topics[i % len(topics)]
         angle = extra_angles[(i // len(topics)) % len(extra_angles)]
         cycle = i // (len(topics) * len(extra_angles))
-        title = f"{angle}: {topic.title()} — {cat}" + (f" (Part {cycle + 2})" if cycle else "")
+        title = clean_title(f"{angle}: {topic.title()} — {cat}" + (f" (Part {cycle + 2})" if cycle else ""))
         sl = slug(title + " " + str(n))
         d = blog / sl
         d.mkdir(parents=True, exist_ok=True)
