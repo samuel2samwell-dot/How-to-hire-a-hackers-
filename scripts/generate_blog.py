@@ -46,7 +46,7 @@ def page(title,cat,topic,slug,n,include_service_guidance=False):
 from pathlib import Path
 blog=Path("blog");blog.mkdir(exist_ok=True); items=[];n=0
 for cat,topics in cats.items():
- count=2
+ count=100
  for i in range(count):
   n+=1;topic=topics[i%len(topics)];title=angles[(i//len(topics))%len(angles)]+": "+topic.title()+" — "+cat; sl=slug(title+" "+str(n))
   d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n),encoding="utf-8")
@@ -89,7 +89,7 @@ extra_angles = [
 ]
 for cat, cfg in extra_series.items():
     topics = cfg["topics"]
-    for i in range(min(cfg["count"], 4)):
+    for i in range(cfg["count"]):
         n += 1
         topic = topics[i % len(topics)]
         angle = extra_angles[(i // len(topics)) % len(extra_angles)]
