@@ -95,7 +95,7 @@ for cat, cfg in extra_series.items():
         topic = topics[i % len(topics)]
         angle = extra_angles[(i // len(topics)) % len(extra_angles)]
         cycle = i // (len(topics) * len(extra_angles))
-        title = clean_title(f"{angle}: {topic.title()} — {cat}" + (f" (Part {cycle + 2})" if cycle else ""))
+        title = clean_title(f"{topic.title()} — {cat}" + (f" (Part {cycle + 2})" if cycle else ""))
         sl = slug(title + " " + str(n))
         d = blog / sl
         d.mkdir(parents=True, exist_ok=True)
