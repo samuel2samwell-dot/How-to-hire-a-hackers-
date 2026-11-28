@@ -124,5 +124,7 @@ index_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http:/
 Path("sitemap.xml").write_text(index_xml, encoding="utf-8")
 # Keep the previously submitted alias valid, but make it a real sitemap index too.
 Path("sitemap-index.xml").write_text(index_xml, encoding="utf-8")
+# Plain-text sitemap fallback: one canonical URL per line, supported by Google.
+Path("sitemap.txt").write_text("\n".join(urls) + "\n", encoding="utf-8")
 Path("robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /supabase/\nSitemap: "+base+"/sitemap.xml\n", encoding="utf-8")
 print("Generated",len(items),"articles in",len(cats),"categories and",len(sitemap_files),"child sitemaps.")
