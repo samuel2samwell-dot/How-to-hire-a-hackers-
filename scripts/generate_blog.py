@@ -13,10 +13,10 @@ cats={
 "Digital Privacy":["privacy settings","data minimization","device security","metadata awareness","secure backups","identity exposure","account recovery","consent and monitoring","data access requests","privacy review"],
 "Security News":["advisory review","patch prioritization","incident lessons","vulnerability disclosure","vendor notices","threat intelligence","security metrics","business continuity","supply-chain risk","security governance"],
 "Offshore Legal Topics":["jurisdiction research","company records","beneficial ownership rules","cross-border compliance","document verification","professional advice","sanctions screening","tax-residency basics","legal process","record retention"]}
-angles=["A practical overview","A beginner guide","Common mistakes to avoid","Questions to ask a professional","How to document your findings","A risk-based approach","What records can and cannot show","Planning a responsible review","How to evaluate evidence","A step-by-step overview"]
+angles=["A beginner guide","Common mistakes to avoid","Questions to ask a professional","How to document your findings","A risk-based approach","What records can and cannot show","Planning a responsible review","How to evaluate evidence","A step-by-step overview"]
 def slug(s): return re.sub(r"[^a-z0-9]+","-",s.lower()).strip("-")
 def e(s): return html.escape(s,quote=True)
-def clean_title(s): return re.sub(r"(?i)^a\s+pr(?:i|a)ctical\s+(?:field\s+guide|checklist)\s*[:—-]?\s*", "", s).strip()
+def clean_title(s): return re.sub(r"(?i)^(?:a\s+pr(?:i|a)ctical\s+(?:field\s+guide|checklist)|a\s+practical\s+overview)\s*[:—-]?\s*", "", s).strip()
 def page(title,cat,topic,slug,n,include_service_guidance=False):
  desc="Practical guidance on "+topic+", evidence quality, responsible research, legal scope and privacy."
  paras=[
@@ -77,7 +77,7 @@ extra_series = {
  }
 }
 extra_angles = [
- "A practical overview","A responsible workflow","Questions to ask before starting",
+ "A responsible workflow","Questions to ask before starting",
  "Common pitfalls and safer alternatives","How to assess the evidence","A checklist for decision-makers",
  "What professionals should explain","A step-by-step planning guide","How to document findings",
  "A risk-based approach","How to protect privacy","What the records can establish",
