@@ -117,12 +117,12 @@ sitemap_files = []
 for start in range(0, len(urls), chunk_size):
     part = urls[start:start + chunk_size]
     filename = "sitemap-"+str(start // chunk_size + 1)+".xml"
-    child_xml = '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+"\\n".join("  <url><loc>"+html.escape(u)+"</loc></url>" for u in part)+"\\n</urlset>\\n"
+    child_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"\n".join("  <url><loc>"+html.escape(u)+"</loc></url>" for u in part)+"\n</urlset>\n"
     (sitemap_dir / filename).write_text(child_xml, encoding="utf-8")
     sitemap_files.append(filename)
-index_xml = '<?xml version="1.0" encoding="UTF-8"?>\\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+"\\n".join("  <sitemap><loc>"+base+"/"+name+"</loc></sitemap>" for name in sitemap_files)+"\\n</sitemapindex>\\n"
+index_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"\n".join("  <sitemap><loc>"+base+"/"+name+"</loc></sitemap>" for name in sitemap_files)+"\n</sitemapindex>\n"
 Path("sitemap.xml").write_text(index_xml, encoding="utf-8")
 # Keep the previously submitted alias valid, but make it a real sitemap index too.
 Path("sitemap-index.xml").write_text(index_xml, encoding="utf-8")
-Path("robots.txt").write_text("User-agent: *\\nAllow: /\\nDisallow: /supabase/\\nSitemap: "+base+"/sitemap.xml\\n", encoding="utf-8")
+Path("robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /supabase/\nSitemap: "+base+"/sitemap.xml\n", encoding="utf-8")
 print("Generated",len(items),"articles in",len(cats),"categories and",len(sitemap_files),"child sitemaps.")
