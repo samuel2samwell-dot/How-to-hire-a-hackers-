@@ -32,7 +32,16 @@ jobs:
           base = "https://samuel2samwell-dot.github.io/How-to-hire-a-hackers-"
           namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
           root = ET.parse("sitemap.xml").getroot()
-          urls = [node.text for node in root.findall("sm:url/sm:loc", namespace)]
+          if root.tag.endswith("sitemapindex"):
+              child_sitemaps = [node.text for node in root.findall("sm:sitemap/sm:loc", namespace)]
+              urls = []
+              for child in child_sitemaps:
+                  filename = child.rsplit("/", 1)[-1]
+                  child_root = ET.parse(filename).getroot()
+                  urls.extend(node.text for node in child_root.findall("sm:url/sm:loc", namespace))
+              assert child_sitemaps, "Sitemap index has no child sitemaps"
+          else:
+              urls = [node.text for node in root.findall("sm:url/sm:loc", namespace)]
           articles = json.loads(Path("blog/articles.json").read_text(encoding="utf-8"))
           expected = {base + "/", base + "/blog/"} | {
               base + "/blog/" + article["slug"] + "/" for article in articles
@@ -41,7 +50,7 @@ jobs:
           assert set(urls) == expected, f"Sitemap mismatch: expected {len(expected)} URLs, got {len(urls)}"
           robots = Path("robots.txt").read_text(encoding="utf-8")
           assert "Sitemap: " + base + "/sitemap.xml" in robots, "robots.txt does not declare sitemap"
-          print(f"Validated {len(urls)} canonical page URLs in sitemap.xml")
+          print(f"Validated {len(urls)} canonical page URLs across {len(child_sitemaps) if root.tag.endswith('sitemapindex') else 1} sitemap file(s)")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
