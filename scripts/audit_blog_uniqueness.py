@@ -98,6 +98,7 @@ def main():
         raise SystemExit(f"Missing {manifest}; run the blog generator first.")
     articles = json.loads(manifest.read_text(encoding="utf-8"))
     fields = collections.defaultdict(list)
+    category_fields = collections.defaultdict(lambda: collections.defaultdict(list))
     category_counts = collections.Counter()
     missing_pages = []
     parsed_count = 0
@@ -105,7 +106,8 @@ def main():
     for item in articles:
         slug = item.get("slug", "")
         path = blog / slug / "index.html"
-        category_counts[item.get("category", "Uncategorised")] += 1
+        category = item.get("category", "Uncategorised")
+        category_counts[category] += 1
         if not path.is_file():
             missing_pages.append(slug)
             continue
@@ -117,8 +119,13 @@ def main():
         fields["descriptions"].append((key, normalize(parser.description)))
         fields["introductions"].append((key, normalize(parser.intro)))
         fields["heading_sequences"].append((key, " | ".join(map(normalize, parser.headings))))
+        category_fields[category]["titles"].append((key, normalize(parser.title)))
+        category_fields[category]["descriptions"].append((key, normalize(parser.description)))
+        category_fields[category]["introductions"].append((key, normalize(parser.intro)))
+        category_fields[category]["heading_sequences"].append((key, " | ".join(map(normalize, parser.headings))))
         for index, paragraph in enumerate(parser.paragraphs):
             fields["body_paragraphs"].append((f"{key}#p{index+1}", normalize(paragraph)))
+            category_fields[category]["body_paragraphs"].append((f"{key}#p{index+1}", normalize(paragraph)))
 
     report = {
         "manifest_articles": len(articles),
@@ -127,6 +134,7 @@ def main():
         "category_counts": dict(sorted(category_counts.items())),
         "duplicate_counts": {},
         "duplicate_examples": {},
+        "category_duplicate_counts": {},
     }
     duplicate_total = 0
     for field, values in fields.items():
@@ -137,6 +145,12 @@ def main():
             {"text": text[:220], "pages": paths[:8], "occurrences": len(paths)}
             for text, paths in sorted(found.items(), key=lambda pair: -len(pair[1]))[:10]
         ]
+
+    for category, category_data in category_fields.items():
+        report["category_duplicate_counts"][category] = {}
+        for field, values in category_data.items():
+            found = duplicates(values)
+            report["category_duplicate_counts"][category][field] = sum(len(paths) - 1 for paths in found.values())
 
     report_text = json.dumps(report, indent=2, ensure_ascii=False)
     print(report_text)
