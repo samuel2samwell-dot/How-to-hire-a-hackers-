@@ -301,24 +301,68 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
             f"A reviewer should be able to reproduce the check for {focus} without relying on an undocumented assumption.",
             f"The final record for {topic} should identify the source, date, decision relevance and remaining limitation."
         ]
-    # Six subject-led sections replace the former shared prose blocks; each section has a distinct editorial job.
-    # Each section now starts from a category-specific case fact, then explains its
-    # consequence for this topic. This replaces the repeated six-paragraph shell.
-    paragraphs = [
-        f"{case_notes[0]} For {topic}, the decision question is {question}. Define the relevant subject, date range and permitted purpose before expanding the source set.",
-        f"{case_notes[1]} The records relevant to {topic} may include {records}. Preserve issuer, stable identifier, retrieval date and access conditions so a reviewer can distinguish an original record from a later summary.",
-        f"{case_notes[2]} Apply this verification to {focus}: {checks}. Record the comparison actually performed, the observed result and whether an independent source supports it.",
-        f"{case_notes[3]} In this {cat.lower()} context, the material limitation is {risks}. Test a plausible alternative explanation and identify the specific evidence that could resolve the uncertainty.",
-        f"{case_notes[4]} The {angle.lower()} perspective matters because {scenario} Relate the observation to {topic}, and state what it does not establish.",
-        f"{case_notes[5]} The practical work product for {focus} is {deliverable}. Separate established facts, interpretation, excluded material and outstanding actions in the final record."
+    # A varied editorial grammar gives each article a different argument structure.
+    # The variants change the reasoning sequence and the evidence being discussed;
+    # they are not article-number suffixes or filler sentences.
+    variant = (category_index - 1) % 12
+    section_frames = [
+        [
+            f"Start with {topic}: {case_notes[0]} The decision to resolve is {question}; define the date range and the exact proposition before collecting anything.",
+            f"The first issue in {topic} is {case_notes[0]} This matters because the scope question is {question}; record the intended decision and exclude unrelated material.",
+            f"Treat {topic} as a bounded inquiry. {case_notes[0]} The working question is {question}, not a broader attempt to explain every surrounding circumstance.",
+            f"A defensible review of {topic} begins with the case boundary: {case_notes[0]} State who needs the answer, what period matters and what would count as a relevant result.",
+            f"Before examining {topic}, resolve this framing issue: {case_notes[0]} The investigation should answer {question} and no wider question without a revised scope.",
+            f"The central case distinction for {topic} is set out here: {case_notes[0]} It determines how to approach {question} without assuming the conclusion."
+        ],
+        [
+            f"For {topic}, the source set should be selected around {records}. {case_notes[1]} Record issuer, reference, retrieval date and access route for each item.",
+            f"Evidence selection for {topic} is not a search for the largest volume of material. Use {records}; {case_notes[1]} explains which provenance details must accompany each record.",
+            f"The records that can answer the {topic} question include {records}. The key source-quality issue is {case_notes[1]} Preserve original context rather than relying on copied summaries.",
+            f"Build the {topic} file from traceable material: {records}. In this case, {case_notes[1]} Each record should be tied to the proposition it can actually support.",
+            f"A useful source register for {topic} distinguishes {records}. {case_notes[1]} Note gaps explicitly; an inaccessible source is not a negative finding.",
+            f"Source choice changes the strength of a {topic} finding. Compare {records} and apply this case-specific caution: {case_notes[1]}"
+        ],
+        [
+            f"The verification task for {focus} is to {checks}. {case_notes[2]} Preserve the observed result, not merely the intended test.",
+            f"To evaluate {focus}, perform the comparison described here: {checks}. {case_notes[2]} A reviewer should be able to reproduce the check from the recorded inputs.",
+            f"Do not treat {focus} as established by assertion. Test it by doing the following: {checks}. The case-specific verification issue is {case_notes[2]}",
+            f"The strongest check available for {focus} is a repeatable one: {checks}. {case_notes[2]} Distinguish an unsuccessful test from a test that could not be completed.",
+            f"For this {topic} problem, verify {focus} through the following evidence test: {checks}. {case_notes[2]} Record discrepancies and the source version examined.",
+            f"An evidence-led assessment of {focus} requires more than a matching search result. {checks}. {case_notes[2]}"
+        ],
+        [
+            f"The principal uncertainty is {risks}. In this case, {case_notes[3]} Identify what observation would support a competing explanation before assigning confidence.",
+            f"Interpretation of {topic} must account for {risks}. {case_notes[3]} Keep the alternative explanation visible until the relevant primary evidence has been checked.",
+            f"A limitation that changes the conclusion is {risks}. The case detail is important: {case_notes[3]} State whether the gap is resolvable and by which lawful route.",
+            f"Do not overstate what the material proves. {risks}. {case_notes[3]} Separate missing information, contradictory information and evidence that affirmatively supports a different account.",
+            f"The uncertainty test for {topic} begins with {risks}. {case_notes[3]} Explain which part of the conclusion depends on an assumption and what could disprove it.",
+            f"Before drawing a conclusion about {focus}, account for this constraint: {risks}. {case_notes[3]} The report should show how the limitation affected the result."
+        ],
+        [
+            f"The {angle.lower()} approach produces a useful result only when it addresses {focus}. {case_notes[4]} The required work product is {deliverable}.",
+            f"For a {angle.lower()} treatment of {topic}, the practical question is how to make {focus} reviewable. {case_notes[4]} Use {deliverable} to show the source path and remaining uncertainty.",
+            f"The decision value of this {topic} review lies in its treatment of {focus}, not in the amount of material collected. {case_notes[4]} The output should be {deliverable}.",
+            f"Translate the evidence about {focus} into a decision-ready record. {case_notes[4]} A suitable deliverable is {deliverable}; it should distinguish fact from interpretation.",
+            f"This {angle.lower()} perspective is relevant because {case_notes[4]} For {topic}, the report should contain {deliverable} and identify any unresolved source gap.",
+            f"The reviewer needs to see how the evidence about {focus} supports a decision. {case_notes[4]} Prepare {deliverable} without implying that it proves matters outside its scope."
+        ],
+        [
+            f"Close the {topic} review with a proportionate next step: {case_notes[5]} The record should state what is complete, what remains open and who can lawfully resolve it.",
+            f"The next action depends on the evidence gap, not on pressure to reach a definite answer. {case_notes[5]} The final {cat.lower()} record should include {deliverable}.",
+            f"If the available sources do not resolve {question}, use the bounded follow-up described here: {case_notes[5]} Do not convert an outstanding request into a factual conclusion.",
+            f"A responsible close-out for {topic} records the remaining work: {case_notes[5]} Retain the source references and identify which conclusions remain provisional.",
+            f"The final decision note should connect {focus} to an accountable action. {case_notes[5]} Record the owner, authority, expected evidence and any reason the matter is closed without resolution.",
+            f"End by stating the limit of the finding and the appropriate route forward. {case_notes[5]} This keeps the {topic} record useful without promising an outcome the evidence cannot support."
+        ]
     ]
-    headings = pi_headings if cat == "Private Investigator" else [
-        architecture[0] + f": {topic} — {focus} | {case_notes[0][:54]}",
-        architecture[1] + f": {topic} | {case_notes[1][:54]}",
-        architecture[2] + f": {focus} | {case_notes[2][:54]}",
-        architecture[3] + f": {topic} | {case_notes[3][:54]}",
-        architecture[4] + f": {focus} | {case_notes[4][:54]}",
-        architecture[5] + f": {topic} | {case_notes[5][:54]}"
+    paragraphs = [section_frames[s][(variant + (category_index // 12) + s * 2) % len(section_frames[s])] for s in range(6)]
+    headings = [
+        f"{architecture[0]} — {topic}: {case_notes[0][:72]}",
+        f"{architecture[1]} — {focus}: {case_notes[1][:72]}",
+        f"{architecture[2]} — {topic}: {case_notes[2][:72]}",
+        f"{architecture[3]} — {focus}: {case_notes[3][:72]}",
+        f"{architecture[4]} — {topic}: {case_notes[4][:72]}",
+        f"{architecture[5]} — {focus}: {case_notes[5][:72]}"
     ]
     # The chosen editorial angle changes the central question and section ordering, not merely the article label.
     if angle_index % 3 == 1:
@@ -327,15 +371,14 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
     elif angle_index % 3 == 2:
         headings[3], headings[4] = headings[4], headings[3]
         paragraphs[3], paragraphs[4] = paragraphs[4], paragraphs[3]
-    intro = pi_intro if cat == "Private Investigator" else (
-        f"This {cat.lower()} article examines {topic} through {focus}. Its central question is {question}. "
-        f"The source pathway includes {records}; the verification task is to {checks}. "
-        f"It also addresses the limitation that {risks}, using the case details below to show how that issue changes the analysis."
+    intro = (
+        f"{cat} work on {topic} requires a decision about {question}. This article follows a specific evidence route: {case_notes[1]} "
+        f"It then examines {focus} by asking how to {checks}, while accounting for {risks}. "
+        f"The practical result is {deliverable}; the case-specific next step is {case_notes[5]}"
     )
-    description = pi_description if cat == "Private Investigator" else (
-        f"{cat}: {question.capitalize()} The article examines {topic}, including {focus}; "
-        f"it identifies the records to review ({records}) and the verification needed ({checks}). "
-        f"Key limitation: {risks}."
+    description = (
+        f"{cat} — {topic}: {question.capitalize()} This guide examines {focus}, using {records}. "
+        f"It explains how to {checks}, addresses the case issue that {case_notes[3]}, and sets out {deliverable}."
     )
     body = '<p class="article-intro">' + e(intro) + '</p>'
     body += "".join("<h2>" + e(h) + "</h2><p>" + e(p) + "</p>" for h, p in zip(headings, paragraphs))
