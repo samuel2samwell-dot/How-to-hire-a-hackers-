@@ -19,27 +19,62 @@ def e(s): return html.escape(s,quote=True)
 def clean_title(s): return re.sub(r"(?i)^(?:a\s+pr(?:i|a)ctical\s+(?:field\s+guide|checklist)|a\s+practical\s+overview)\s*[:—-]?\s*", "", s).strip()
 def page(title,cat,topic,slug,n,include_service_guidance=False):
  desc="Practical guidance on "+topic+", evidence quality, responsible research, legal scope and privacy."
- paras=[
- "Start by defining the question you need answered, the decision it supports, and the records you are lawfully entitled to access. A narrow written scope keeps research proportionate and makes conclusions easier to review. Identify the intended audience and the standard of evidence needed before collecting material.",
- "Prefer primary or otherwise reliable sources. Record source names, access dates, time zones, relevant identifiers and any limitations. Preserve original files where lawful, work from copies, and keep a log of what was collected and why. Screenshots can help but should not replace source records or context.",
- "Separate confirmed facts from assumptions and leads. A name match, wallet interaction, IP address, company filing or social profile may be incomplete or shared by unrelated people. Correlation alone does not prove identity, intent, ownership or misconduct. Record alternative explanations and seek independent corroboration.",
- "Use a repeatable workflow: define the question, identify permitted sources, collect the minimum necessary data, verify important details independently, document uncertainty, and set a stopping point. If personal information, financial activity or multiple jurisdictions are involved, check the applicable rules before proceeding.",
- "Common pitfalls include relying on screenshots without context, overlooking dates and currency units, trusting unsolicited recovery offers, or sharing more personal information than necessary. Never disclose passwords, private keys, seed phrases, one-time codes or remote-access credentials to an investigator or recovery service.",
- "Before choosing a provider, ask about experience, written scope, methodology, privacy and retention practices, pricing, conflicts of interest and report format. A responsible professional should explain what can realistically be established, what remains uncertain and which steps require a lawyer, regulator or other authorized organization."
+ focus = {
+  "Cybersecurity":"asset inventory, configuration baselines, access permissions, patch status and recovery readiness",
+  "Crypto Investigations":"transaction hashes, wallet addresses, exchange communications, timestamps, network fees and public-ledger context",
+  "Private Investigation":"lawfully available public records, source provenance, identity ambiguity, case chronology and privacy boundaries",
+  "Asset Tracing":"ownership records, company filings, property references, transaction documents and the distinction between leads and verified interests",
+  "Ethical Hacking":"written authorization, in-scope assets, test accounts, safe test windows, reproducible findings and remediation evidence",
+  "Blockchain Intelligence":"network and token identification, transaction paths, address-label confidence, bridge activity and attribution limits",
+  "Online Fraud Prevention":"message headers, payment references, impersonation indicators, platform reports and steps to secure affected accounts",
+  "Digital Privacy":"account permissions, device settings, data exposure, retention choices, recovery methods and consent",
+  "Security News":"the original advisory, affected versions, publication dates, vendor statements, patch status and independent confirmation",
+  "Offshore Legal Topics":"jurisdiction, official registries, filing dates, beneficial-ownership rules, document authenticity and qualified local advice",
+  "Hire a Hacker":"authorized targets, rules of engagement, test conditions, severity evidence, remediation priorities and retesting",
+  "Private Investigator":"lawful source checks, public-record references, corroboration, chronology and careful handling of personal information",
+  "News":"primary announcements, verifiable timelines, affected parties, confirmed facts and clearly labelled unknowns",
+  "Crypto Investigations":"transaction identifiers, wallet-flow timelines, exchange records, scam communications and attribution uncertainty"
+ }
+ lens=focus.get(cat, "relevant records, source reliability, permission, chronology and documented limitations")
+ variants = [
+  [
+   "For {topic}, begin by listing the specific systems, records or events that could answer the question. In {cat}, a useful scope may include {lens}. Exclude unrelated material so the review stays focused.",
+   "A practical {topic} review starts with a defined outcome: what must be checked, for what period, and for whom? Depending on the {cat} question, relevant areas can include {lens}.",
+   "Before gathering material about {topic}, create a short issue list and map each issue to a source that can lawfully address it. For {cat}, consider {lens} rather than collecting everything available.",
+   "The key planning decision in {topic} is choosing a scope that is both answerable and proportionate. A {cat} checklist can cover {lens}, while recording what falls outside the assignment."
+  ],
+  [
+   "Build the record from identifiable sources. For {topic}, note where each item came from, when it was obtained, the relevant identifier and whether the source is primary or a summary. In {cat}, this may mean preserving {lens}.",
+   "Do not rely on an isolated screenshot or copied claim when reviewing {topic}. Keep the original reference where lawful and record the date, time zone, URL or transaction identifier, and any missing context. The {cat} evidence trail should make later checking possible.",
+   "Organize material about {topic} into a source log: item, origin, date, collection method, permission and limitation. This is particularly useful in {cat} when comparing {lens}.",
+   "Preservation matters as much as collection. Retain original files where permitted, work from copies, and document any conversion or redaction. For {topic}, the source log should explain how each {cat} record was obtained."
+  ],
+  [
+   "Test each important claim about {topic} against an independent source. A matching name, address, device signal or transaction pattern is a lead, not proof by itself. In {cat}, assess {lens} and write down plausible alternative explanations.",
+   "Interpretation is where errors often enter a {topic} review. Check dates, identifiers, ownership assumptions and the possibility of shared accounts or incomplete records. Do not present an indicator in {cat} as a confirmed conclusion without corroboration.",
+   "For every conclusion about {topic}, ask what evidence supports it, what could contradict it and what remains unknown. This is essential when {cat} records contain gaps or ambiguous identifiers.",
+   "Compare sources before drawing a conclusion. In a {topic} assessment, differences in timestamps, naming conventions, data coverage or jurisdiction can change the meaning of a record. Explain those limits in the {cat} findings."
+  ],
+  [
+   "A workable {topic} process is: define the question, list permitted sources, collect only what is needed, verify high-impact details, record uncertainty and stop when the agreed scope is complete. Adapt each step to the {cat} evidence available.",
+   "Keep the review reproducible. Another qualified reader should be able to follow how the {topic} conclusion was reached from the cited records. For {cat}, document the method, dates, filters and any assumptions.",
+   "Use a decision log for {topic}: record each check, why it was performed, what it showed and what action followed. This makes {cat} work easier to audit and reduces repeated or unnecessary collection.",
+   "Set checkpoints before beginning {topic}: confirm permission, verify source access, review emerging evidence and reassess whether further work is justified. The {cat} method should remain proportionate as new information appears."
+  ],
+  [
+   "Avoid turning uncertainty into certainty. Common {topic} errors include using outdated records, overlooking time zones, assuming two identifiers belong to one person, or sharing sensitive material too widely. Apply data-minimization and access controls throughout {cat} work.",
+   "A poor {topic} report can expose private information or overstate what the evidence proves. Remove irrelevant personal data, protect credentials, and distinguish verified facts from hypotheses. These safeguards are especially important in {cat}.",
+   "Watch for incomplete datasets, misleading summaries, lookalike identities and unsolicited offers promising guaranteed outcomes. In {topic}, pause when a source asks for passwords, recovery phrases or unnecessary remote access.",
+   "Before acting on a {topic} finding, check whether the record is current, whether the source is authoritative and whether the proposed next step is lawful. Never disclose passwords, private keys, seed phrases or one-time codes during {cat} research."
+  ],
+  [
+   "A useful final record for {topic} should state the question, scope, sources checked, key findings, confidence level, unresolved issues and recommended next steps. For {cat}, include the supporting identifiers so another reviewer can verify the work.",
+   "Present {topic} results in layers: confirmed facts first, then supported interpretations, then open questions. Cite the underlying {cat} records and explain what they cannot establish; avoid promises of a particular outcome.",
+   "Close the {topic} review with a concise chronology and evidence index. Identify which {cat} details are independently verified, which are provisional and what additional lawful source could resolve each gap.",
+   "The report on {topic} should be clear enough for a reader who did not perform the research. Include methods, dates, limitations and a proportionate action list, while keeping sensitive {cat} material restricted to people who need it."
+  ]
  ]
- openings = [
-  "A review of {topic} should begin with a clear question: what needs to be established, which records can lawfully answer it, and what decision will the findings support? For {cat}, defining those limits early helps keep the work focused and proportionate.",
-  "When examining {topic}, start by identifying the relevant people, systems, records or transactions and the period under review. In {cat}, a documented scope helps distinguish useful evidence from unrelated information.",
-  "The first challenge in {topic} is often not collecting more information, but deciding which information is reliable and relevant. This {cat} guide sets out a careful way to frame the question before drawing conclusions.",
-  "Before acting on a concern involving {topic}, write down what is known, what is still uncertain and what evidence would resolve the gap. That simple discipline is especially important when working through {cat} issues.",
-  "Good work on {topic} depends on context: dates, source reliability, permissions and the limits of each record all matter. The following {cat} guide explains how to keep those details visible throughout a review.",
-  "A practical assessment of {topic} should produce a traceable record of how each conclusion was reached. For {cat}, that means documenting sources, checking important details independently and noting unresolved questions.",
-  "People researching {topic} can easily mistake an indicator for proof. This {cat} guide focuses on verification, alternative explanations and the boundaries of what available evidence can actually show.",
-  "Start a {topic} review by setting a proportionate scope and deciding how sensitive information will be protected. These safeguards help make {cat} research more consistent, explainable and responsible.",
-  "The value of investigating {topic} comes from careful interpretation, not the volume of material collected. In {cat}, a useful process connects each record to a specific question and records its limitations.",
-  "A sound {topic} workflow should be repeatable: define the issue, identify permitted sources, verify key details and document uncertainty. This guide applies those principles to {cat}."
- ]
- paras[0] = openings[(n-1) % len(openings)].format(topic=topic, cat=cat)
+ paras=[variants[j][(n-1+j) % len(variants[j])].format(topic=topic,cat=cat,lens=lens) for j in range(6)]
  sections=["Understand the scope","Collect and preserve records","Interpret evidence carefully","Use a repeatable process","Avoid common risks","Choose qualified help"]
  body="".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(sections,paras))
  if include_service_guidance:
