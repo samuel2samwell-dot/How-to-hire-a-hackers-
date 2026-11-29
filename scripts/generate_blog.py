@@ -132,7 +132,7 @@ def cycle_case_notes(cat, topic_index, cycle, angle_index=0):
  if cat not in banks:
   return ["Record the specific question, source, date and unresolved point before drawing a conclusion."] * 6
  bank = banks[cat]
- return [bank[section][(topic_index + angle_index + cycle - 1) % len(bank[section])] for section in range(6)]
+ return [bank[section % len(bank)][(topic_index + angle_index + cycle - 1) % len(bank[section % len(bank)])] for section in range(6)]
 
 
 def private_investigator_page(title, topic, article_slug, n, article_number=None):
