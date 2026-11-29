@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
+import itertools
+import difflib
 import json
 import re
 from html.parser import HTMLParser
@@ -85,6 +88,43 @@ def duplicates(values):
     return {value: paths for value, paths in grouped.items() if len(paths) > 1}
 
 
+def simhash64(value: str) -> int:
+    words = re.findall(r"[a-z0-9]+", normalize(value))
+    shingles = [" ".join(words[i:i+3]) for i in range(max(1, len(words)-2))]
+    vector = [0] * 64
+    for shingle in shingles:
+        hashed = int.from_bytes(hashlib.blake2b(shingle.encode("utf-8"), digest_size=8).digest(), "big")
+        for bit in range(64):
+            vector[bit] += 1 if (hashed >> bit) & 1 else -1
+    return sum((1 << bit) for bit, score in enumerate(vector) if score >= 0)
+
+
+def near_duplicate_paragraphs(records, threshold=0.92):
+    fingerprints = [(section, path, text, simhash64(text)) for section, path, text in records]
+    buckets = collections.defaultdict(list)
+    for idx, (section, path, text, fingerprint) in enumerate(fingerprints):
+        for band in range(4):
+            value = (fingerprint >> (band * 16)) & 0xffff
+            buckets[(section, band, value)].append(idx)
+    candidates = set()
+    for members in buckets.values():
+        if len(members) > 250:
+            continue
+        for left, right in itertools.combinations(members, 2):
+            if fingerprints[left][1] != fingerprints[right][1]:
+                candidates.add((min(left, right), max(left, right)))
+    matches = []
+    for left, right in candidates:
+        section_a, path_a, text_a, hash_a = fingerprints[left]
+        section_b, path_b, text_b, hash_b = fingerprints[right]
+        if section_a != section_b or (hash_a ^ hash_b).bit_count() > 4:
+            continue
+        similarity = difflib.SequenceMatcher(None, normalize(text_a), normalize(text_b), autojunk=False).ratio()
+        if similarity >= threshold:
+            matches.append({"section": section_a + 1, "pages": [path_a, path_b], "similarity": round(similarity, 3), "text": normalize(text_a)[:180]})
+    return sorted(matches, key=lambda item: -item["similarity"])
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--strict", action="store_true")
@@ -99,6 +139,7 @@ def main():
     articles = json.loads(manifest.read_text(encoding="utf-8"))
     fields = collections.defaultdict(list)
     category_fields = collections.defaultdict(lambda: collections.defaultdict(list))
+    paragraph_records = collections.defaultdict(list)
     category_counts = collections.Counter()
     missing_pages = []
     parsed_count = 0
@@ -126,6 +167,8 @@ def main():
         for index, paragraph in enumerate(parser.paragraphs):
             fields["body_paragraphs"].append((f"{key}#p{index+1}", normalize(paragraph)))
             category_fields[category]["body_paragraphs"].append((f"{key}#p{index+1}", normalize(paragraph)))
+            if index >= 3:
+                paragraph_records[category].append((index, key, paragraph))
 
     report = {
         "manifest_articles": len(articles),
@@ -135,6 +178,7 @@ def main():
         "duplicate_counts": {},
         "duplicate_examples": {},
         "category_duplicate_counts": {},
+        "near_duplicate_body_paragraphs": {},
     }
     duplicate_total = 0
     for field, values in fields.items():
@@ -152,10 +196,23 @@ def main():
             found = duplicates(values)
             report["category_duplicate_counts"][category][field] = sum(len(paths) - 1 for paths in found.values())
 
+    all_near = []
+    for category, records in paragraph_records.items():
+        matches = near_duplicate_paragraphs(records)
+        report["near_duplicate_body_paragraphs"][category] = {
+            "count": len(matches),
+            "examples": matches[:5],
+        }
+        all_near.extend((category, match) for match in matches)
+    report["near_duplicate_body_paragraphs"]["total"] = len(all_near)
+    report["near_duplicate_body_paragraphs"]["examples"] = [
+        {"category": category, **match} for category, match in all_near[:30]
+    ]
+
     report_text = json.dumps(report, indent=2, ensure_ascii=False)
     print(report_text)
     Path(args.report).write_text(report_text + "\n", encoding="utf-8")
-    if args.strict and (duplicate_total or missing_pages or parsed_count != len(articles)):
+    if args.strict and (duplicate_total or report["near_duplicate_body_paragraphs"]["total"] or missing_pages or parsed_count != len(articles)):
         raise SystemExit(1)
 
 
