@@ -49,7 +49,7 @@ blog=Path("blog");blog.mkdir(exist_ok=True); items=[];n=0
 for cat,topics in cats.items():
  count=100
  for i in range(count):
-  n+=1;topic=topics[i%len(topics)];title=clean_title(angles[(i//len(topics))%len(angles)]+": "+topic.title()+" — "+cat); sl=slug(title+" "+str(n))
+  n+=1;topic=topics[i%len(topics)];original_title=clean_title(angles[(i//len(topics))%len(angles)]+": "+topic.title()+" — "+cat);title=clean_title(topic.title()+" — "+cat); sl=slug(original_title+" "+str(n))
   d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n),encoding="utf-8")
   items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":"Practical guidance on "+topic+", evidence quality, responsible research and privacy."})
 
