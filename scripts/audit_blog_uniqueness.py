@@ -89,6 +89,7 @@ def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--strict", action="store_true")
     cli.add_argument("--blog-dir", default="blog")
+    cli.add_argument("--report", default="article-uniqueness-report.json", help="Write the complete audit report to this JSON file.")
     args = cli.parse_args()
 
     blog = Path(args.blog_dir)
@@ -137,7 +138,9 @@ def main():
             for text, paths in sorted(found.items(), key=lambda pair: -len(pair[1]))[:10]
         ]
 
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    report_text = json.dumps(report, indent=2, ensure_ascii=False)
+    print(report_text)
+    Path(args.report).write_text(report_text + "\\n", encoding="utf-8")
     if args.strict and (duplicate_total or missing_pages or parsed_count != len(articles)):
         raise SystemExit(1)
 
