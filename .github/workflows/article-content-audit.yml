@@ -25,7 +25,7 @@ jobs:
       - name: Generate all articles without changing sitemap files
         run: python3 scripts/generate_blog.py --skip-sitemaps
       - name: Audit all generated article pages
-        run: python3 scripts/audit_blog_uniqueness.py --report article-uniqueness-report.json
+        run: python3 scripts/audit_blog_uniqueness.py --strict --report article-uniqueness-report.json
       - name: Confirm all 6,200 pages exist
         run: |
           python3 - <<'PY'
@@ -35,8 +35,25 @@ jobs:
           missing = [item["slug"] for item in items if not (Path("blog") / item["slug"] / "index.html").is_file()]
           print(f"Manifest articles: {len(items)}")
           print(f"Missing article pages: {len(missing)}")
-          if len(items) != 6200 or missing:
-              raise SystemExit(f"Expected 6,200 complete article pages; got {len(items)} articles and {len(missing)} missing pages.")
+          expected_counts = {
+              "Cybersecurity": 100,
+              "Crypto Investigations": 900,
+              "Private Investigation": 100,
+              "Asset Tracing": 1000,
+              "Ethical Hacking": 100,
+              "Blockchain Intelligence": 100,
+              "Online Fraud Prevention": 100,
+              "Digital Privacy": 100,
+              "Security News": 100,
+              "Offshore Legal Topics": 100,
+              "Hire a Hacker": 1000,
+              "Private Investigator": 1000,
+              "News": 1500,
+          }
+          from collections import Counter
+          actual_counts = Counter(item["category"] for item in items)
+          if len(items) != 6200 or missing or dict(actual_counts) != expected_counts:
+              raise SystemExit(f"Expected 6,200 complete articles with the agreed category counts; got {len(items)} articles, {len(missing)} missing pages and category counts {dict(actual_counts)}.")
           PY
       - name: Upload complete audit report
         uses: actions/upload-artifact@v4
