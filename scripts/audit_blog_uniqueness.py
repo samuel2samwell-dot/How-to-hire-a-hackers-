@@ -122,7 +122,7 @@ def main():
     report["duplicate_total"]=total
     report["audit_passed"]=not(total or stats["qualifying_pairs"] or missing or parsed!=len(items))
     text=json.dumps(report,indent=2,ensure_ascii=False); print(text)
-    Path(a.report).write_text(text+"\\n",encoding="utf-8")
+    Path(a.report).write_text(text+"\n",encoding="utf-8")
     if a.strict and not report["audit_passed"]: raise SystemExit(1)
 
 if __name__=="__main__": main()
