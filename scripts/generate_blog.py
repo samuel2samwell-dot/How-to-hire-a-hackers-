@@ -267,13 +267,16 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
             "rewrite the conclusion at the confidence level supported by the records actually examined"
         ]
         idx = category_index - 1
-        q = pi_questions[idx % len(pi_questions)]
-        src = pi_sources[(idx * 5 + idx // 12) % len(pi_sources)]
-        method = pi_methods[(idx * 7 + idx // 11) % len(pi_methods)]
-        risk = pi_risks[(idx * 11 + idx // 13) % len(pi_risks)]
-        output = pi_outputs[(idx * 5 + idx // 7) % len(pi_outputs)]
-        action = pi_actions[(idx * 7 + idx // 5) % len(pi_actions)]
-        secondary = pi_questions[(idx * 7 + 3) % len(pi_questions)]
+        # Encode the article index across independent editorial dimensions.
+        # The first three base-12 digits alone provide 1,728 distinct
+        # question/source/method combinations for the 1,000-article series.
+        q = pi_questions[idx % 12]
+        src = pi_sources[(idx // 12) % 12]
+        method = pi_methods[(idx // 144) % 12]
+        risk = pi_risks[(idx // 1728) % 12]
+        output = pi_outputs[(idx // 20736) % 12]
+        action = pi_actions[(idx // 248832) % 12]
+        secondary = pi_questions[(idx // 3 + 5) % 12]
         case_notes = [
             f"The assignment is framed around a precise factual proposition: {q}. The investigator records the client's stated purpose, relevant date range and intended recipient before selecting sources. This prevents a broad request from turning into an open-ended search.",
             f"The primary evidence pathway for this question uses {src}. Each item is logged with its issuer, stable identifier, retrieval date, access route and the specific proposition it may support. Material outside the defined question is excluded from the working file.",
@@ -372,13 +375,13 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
         headings[3], headings[4] = headings[4], headings[3]
         paragraphs[3], paragraphs[4] = paragraphs[4], paragraphs[3]
     intro = (
-        f"{cat} work on {topic} requires a decision about {question}. This article follows a specific evidence route: {case_notes[1]} "
-        f"It then examines {focus} by asking how to {checks}, while accounting for {risks}. "
-        f"The practical result is {deliverable}; the case-specific next step is {case_notes[5]}"
+        f"{cat} work on {topic} requires a decision about {question}. The case file begins with this specific proposition: {case_notes[0]} "
+        f"The evidence route uses {case_notes[1]} The verification step is to {checks}; its subject-specific limitation is {case_notes[3]} "
+        f"The resulting work product is {deliverable}, followed by this proportionate action: {case_notes[5]}"
     )
     description = (
-        f"{cat} — {topic}: {question.capitalize()} This guide examines {focus}, using {records}. "
-        f"It explains how to {checks}, addresses the case issue that {case_notes[3]}, and sets out {deliverable}."
+        f"{cat} — {topic}: {question.capitalize()} Case focus: {case_notes[0]} Evidence pathway: {case_notes[1]} "
+        f"Verification: {case_notes[2]} Limitation: {case_notes[3]} Output: {deliverable}."
     )
     body = '<p class="article-intro">' + e(intro) + '</p>'
     body += "".join("<h2>" + e(h) + "</h2><p>" + e(p) + "</p>" for h, p in zip(headings, paragraphs))
@@ -404,11 +407,11 @@ for cat,topics in cats.items():
  count=100
  for i in range(count):
   n+=1;topic=topics[i%len(topics)];angle=angles[(i//len(topics))%len(angles)];cycle=i//(len(topics)*len(angles));base_title=clean_title(topic.title()+" — "+cat);original_title=clean_title(angle+": "+topic.title()+" — "+cat);title=angle+": "+base_title+(" · Security News" if cat == "Security News" else "")+(f" (Edition {cycle+1})" if cycle else "");legacy_sl=slug(original_title+" "+str(n));sl=slug(base_title+" "+str(n))
-  d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n,category_index=i+1),encoding="utf-8")
+  d=blog/sl;d.mkdir(parents=True,exist_ok=True);article_html=page(title,cat,topic,sl,n,category_index=i+1);(d/"index.html").write_text(article_html,encoding="utf-8");description_match=re.search(r'<meta name="description" content="([^"]*)"',article_html);article_description=html.unescape(description_match.group(1)) if description_match else ""
   if legacy_sl != sl:
    legacy=blog/legacy_sl;legacy.mkdir(parents=True,exist_ok=True);target="../"+sl+"/"
    (legacy/"index.html").write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+base+'/blog/'+sl+'/"><title>Article moved</title></head><body><p>This article has moved. <a href="'+target+'">Open the updated article</a>.</p><script>location.replace("'+target+'")</script></body></html>',encoding="utf-8")
-  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":f"{topic.title()} for {cat.lower()}: {angles[(n-1) % len(angles)].lower()} with relevant records, practical checks and clear limitations." + (f" Edition {cycle + 1} uses a distinct subject lens." if cycle else "")})
+  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":article_description})
 
 # Additional section-specific series requested for the homepage. The original 1,000 guides above remain intact.
 extra_series = {
@@ -457,10 +460,13 @@ for cat, cfg in extra_series.items():
         sl = slug(base_title + " " + str(n))
         d = blog / sl
         d.mkdir(parents=True, exist_ok=True)
-        d.joinpath("index.html").write_text(page(title, cat, topic, sl, n, include_service_guidance=True, category_index=i+1), encoding="utf-8")
+        article_html = page(title, cat, topic, sl, n, include_service_guidance=True, category_index=i+1)
+        d.joinpath("index.html").write_text(article_html, encoding="utf-8")
+        description_match = re.search(r'<meta name="description" content="([^"]*)"', article_html)
+        article_description = html.unescape(description_match.group(1)) if description_match else ""
         items.append({
           "title": title, "category": cat, "topic": topic, "slug": sl, "url": sl + "/",
-          "description": f"{topic.title()} for {cat.lower()}: {angle.lower()} with relevant records, practical checks and clear limitations." + (f" Edition {cycle + 1} uses a distinct subject lens." if cycle else "")
+          "description": article_description
         })
 
 (blog/"articles.json").write_text(json.dumps(items,ensure_ascii=False),encoding="utf-8")
