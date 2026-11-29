@@ -195,5 +195,6 @@ else:
     # Plain-text sitemap fallback: one canonical URL per line, supported by Google.
     Path("sitemap.txt").write_text("\n".join(urls) + "\n", encoding="utf-8")
     Path("robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /supabase/\nSitemap: "+base+"/sitemap.xml\n", encoding="utf-8")
-print("Generated",len(items),"articles in",len(cats),"categories and",len(sitemap_files),"child sitemaps.")
+if not args.skip_sitemaps:
+    print("Generated", len(items), "articles in", len(cats), "categories and", len(sitemap_files), "child sitemaps.")
 
