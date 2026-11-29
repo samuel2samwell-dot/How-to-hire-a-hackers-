@@ -74,7 +74,75 @@ def topic_profile(topic, cat, n):
  ]
  return question,records,checks,risks,deliverable,scenarios[(n-1)%len(scenarios)]
 
+def private_investigator_page(title, topic, article_slug, n):
+ local_n = n - 2000
+ topic_list = extra_series["Private Investigator"]["topics"]
+ topic_index = (local_n - 1) % len(topic_list)
+ angle_index = ((local_n - 1) // len(topic_list)) % len(extra_angles)
+ cycle = (local_n - 1) // (len(topic_list) * len(extra_angles))
+ angle = extra_angles[angle_index]
+ question, records, checks, risks, deliverable, scenario = topic_profile(topic, "Private Investigator", local_n)
+ lenses = [
+  "Start with the client's precise factual question and write down what would count as a reliable answer before collecting any material.",
+  "Separate a person's identity from a profile, username or business name; a matching label is a lead, not proof that two records concern the same person.",
+  "Build the chronology from original timestamps and retain the source time zone, because a sequence can change when platforms display dates differently.",
+  "Treat public-record research as jurisdiction-specific: identify the registry, record type, filing date and legal meaning before drawing a conclusion.",
+  "Preserve the original context of digital material, including the page address, collection date and surrounding conversation where lawfully available.",
+  "Use corroboration deliberately: seek an independent source that could disprove the working theory, not only sources that appear to support it.",
+  "Keep the scope proportionate to the client's legitimate purpose and exclude unrelated personal details even when they are publicly visible.",
+  "Distinguish direct observation, a source's own claim and the investigator's interpretation in every note and report.",
+  "Check whether a record is current, superseded, corrected or associated with a similarly named person or organization.",
+  "Record unsuccessful searches and unavailable records so that absence of evidence is not incorrectly described as evidence of absence.",
+  "Use a source register that another reviewer can follow without needing access to the investigator's private notes or accounts.",
+  "Explain confidence in plain language and state what additional lawful evidence would raise or lower that confidence.",
+  "Avoid contacting a subject or third party where doing so could create a safety risk, compromise a lawful process or disclose confidential information.",
+  "Verify that a proposed research method does not require impersonation, unauthorized account access, covert tracking or bypassing technical controls.",
+  "When a client supplies screenshots, ask for the original file or export where possible and note what the screenshot cannot establish.",
+  "Check the provenance of third-party databases and explain their update frequency, coverage limits and possible matching errors.",
+  "For cross-border questions, identify which jurisdiction holds the relevant record and refer legal interpretation to qualified local counsel.",
+  "Use neutral language in working notes; avoid turning suspicion, association or an unverified allegation into a statement of fact.",
+  "Keep sensitive working material access-limited, encrypted where appropriate and retained only for the agreed period.",
+  "Before accepting an assignment, confirm the lawful purpose, authority to instruct, scope, deliverables, fees and stop conditions.",
+  "If two credible sources conflict, preserve both, compare their dates and definitions, and describe the discrepancy without forcing a conclusion.",
+  "Do not infer someone's location, relationships, health, beliefs or private activities from weak digital signals or unrelated public data.",
+  "Separate a lead that may justify further lawful inquiry from a finding that is sufficiently corroborated to include in a final report.",
+  "Use a documented handoff when a matter requires a lawyer, licensed investigator, forensic examiner or law-enforcement channel.",
+  "Review every proposed conclusion against the actual source material and remove claims that depend on an unsupported assumption.",
+  "Give the client a clear account of what was searched, what was not searched and why particular information was excluded.",
+  "Plan the end of the assignment at the beginning: define secure delivery, access removal, retention and verified deletion of working copies.",
+  "Make the report useful to a decision-maker by connecting each verified fact to the original question while preserving uncertainty and context."
+ ]
+ lens = lenses[angle_index]
+ cycle_note = f" This is installment {cycle + 1} in the subject series; it uses a separate case lens and should be read on its own rather than as a finding about any real person." if cycle else ""
+ description = f"{topic.title()} — {angle.lower()}: a focused private-investigation guide covering lawful scope, source selection, verification, privacy limits and reporting."
+ if cycle:
+  description += f" Installment {cycle + 1} examines a different case-planning lens."
+ headings = [
+  f"{topic.title()}: define the question and the boundary",
+  f"{angle}: select records that can answer the question",
+  f"{topic.title()}: test identity, date and source reliability",
+  f"{angle}: protect privacy and manage uncertainty",
+  f"{topic.title()}: apply the method to a case file",
+  f"{angle}: prepare a report that can be checked"
+ ]
+ paragraphs = [
+  f"For {topic}, begin by translating the client's concern into a narrow, answerable question. {question.capitalize()}. The {angle.lower()} perspective is useful here because it makes the purpose, relevant time period and decision that follows explicit. {lens}{cycle_note}",
+  f"The source plan for {topic} may include {records}. For each item, record who issued it, where it was obtained, its date and any restriction on use. Under a {angle.lower()} approach, prioritize sources that directly address the question and explain why secondary summaries are included. {lens}",
+  f"Verification should be repeatable: {checks}. Compare identifiers and dates before treating two records as connected. For {topic}, note whether the material is first-hand, independently corroborated or merely a lead; the {angle.lower()} lens should make that distinction visible to the next reviewer. {lens}",
+  f"Important limits for {topic} include {risks}. A responsible investigator does not fill gaps with inference, use intrusive methods to obtain restricted information or collect irrelevant personal details. The {angle.lower()} approach requires recording uncertainty and the reason a source was not pursued. {lens}",
+  f"{scenario} Applied to {topic}, this example shows why a case note should identify the question, the original source, the observation, the date and the remaining uncertainty. The {angle.lower()} lens adds a separate check: explain what evidence could contradict the current interpretation before it is accepted. {lens}",
+  f"A useful report on {topic} should provide {deliverable}. Organize it so a client can trace each material statement to its source, distinguish fact from interpretation and see what remains unresolved. For this {angle.lower()} edition, include a short methodology note, excluded material and proportionate next steps. {lens}"
+ ]
+ body = '<p class="article-intro">'+e(f"This guide examines {topic} through the lens of {angle.lower()}. It addresses a distinct investigative planning question, explains which sources can help answer it and sets out how to document limits without overstating what the evidence proves.")+'</p>'
+ body += "".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paragraphs))
+ canonical = base + "/blog/" + article_slug + "/"
+ schema = json.dumps({"@context":"https://schema.org","@type":"Article","headline":title,"description":description,"author":{"@type":"Organization","name":"Zenith Hackers"},"mainEntityOfPage":canonical},ensure_ascii=False)
+ return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+e(title)+""" | Zenith Hackers</title><meta name="description" content=\""""+e(description)+"""\"><meta name="robots" content="index,follow"><link rel="canonical" href=\""""+canonical+"""\"><script type="application/ld+json">"""+schema+"""</script><style>body{margin:0;background:#0b1220;color:#e9eef8;font:17px/1.75 system-ui}header,main,footer{max-width:850px;margin:auto;padding:24px}a{color:#63e6be}header{border-bottom:1px solid #26334a}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15}h2{margin-top:2em;color:#a7f3d0}article{background:#111b2e;border:1px solid #26334a;border-radius:18px;padding:clamp(20px,4vw,42px)}.cta{background:#142c35;border:1px solid #2c7467;border-radius:14px;padding:22px;margin-top:28px}</style></head><body><header><a href="../../">ZENITH HACKERS · INTELLIGENCE</a><p><a href="../../">Home</a> / <a href="../../blog/">Blog</a> / Private Investigator</p></header><main><article><p><strong>Private Investigator</strong> · Guide """+str(local_n)+"""</p><h1>"""+e(title)+"""</h1><p>"""+e(description)+"""</p>"""+body+"""<div class="cta"><h2>Need help with a lawful investigation?</h2><p>Discuss the lawful purpose, scope, privacy boundaries and reporting requirements before any work begins. Never send passwords, recovery codes or private account credentials.</p><p><a href="../../#contact">Request a consultation</a> · <a href="mailto:support@zenithhackers.com">support@zenithhackers.com</a></p></div></article><section class="public-comments"><h2>Public comments &amp; reviews</h2><p>Comments are public. Sign in with GitHub if prompted; please never post passwords, recovery codes or private account credentials.</p><script src="https://utteranc.es/client.js" repo="samuel2samwell-dot/How-to-hire-a-hackers-" issue-term="pathname" label="public-feedback" theme="github-dark" crossorigin="anonymous" async></script></section></main><footer><a href="../../#contact">Contact</a> · <a href="../../blog/">All articles</a> · Educational information only.</footer></body></html>"""
+
+
 def page(title,cat,topic,article_slug,n,include_service_guidance=False):
+ if cat == "Private Investigator":
+  return private_investigator_page(title, topic, article_slug, n)
  question,records,checks,risks,deliverable,scenario=topic_profile(topic,cat,n)
  angle=angles[(n-1)%len(angles)]
  sections=[
