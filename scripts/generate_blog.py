@@ -135,161 +135,106 @@ def cycle_case_notes(cat, topic_index, cycle, angle_index=0):
  return [bank[section % len(bank)][(topic_index + angle_index + cycle - 1) % len(bank[section % len(bank)])] for section in range(6)]
 
 
-def private_investigator_page(title, topic, article_slug, n, article_number=None):
- local_n = n - 2000
- topic_list = extra_series["Private Investigator"]["topics"]
- topic_index = (local_n - 1) % len(topic_list)
- angle_index = ((local_n - 1) // len(topic_list)) % len(extra_angles)
- cycle = (local_n - 1) // (len(topic_list) * len(extra_angles))
- angle = extra_angles[angle_index]
- question, records, checks, risks, deliverable, scenario = topic_profile(topic, "Private Investigator", local_n)
- lenses = [
-  "Start with the client's precise factual question and write down what would count as a reliable answer before collecting any material.",
-  "Separate a person's identity from a profile, username or business name; a matching label is a lead, not proof that two records concern the same person.",
-  "Build the chronology from original timestamps and retain the source time zone, because a sequence can change when platforms display dates differently.",
-  "Treat public-record research as jurisdiction-specific: identify the registry, record type, filing date and legal meaning before drawing a conclusion.",
-  "Preserve the original context of digital material, including the page address, collection date and surrounding conversation where lawfully available.",
-  "Use corroboration deliberately: seek an independent source that could disprove the working theory, not only sources that appear to support it.",
-  "Keep the scope proportionate to the client's legitimate purpose and exclude unrelated personal details even when they are publicly visible.",
-  "Distinguish direct observation, a source's own claim and the investigator's interpretation in every note and report.",
-  "Check whether a record is current, superseded, corrected or associated with a similarly named person or organization.",
-  "Record unsuccessful searches and unavailable records so that absence of evidence is not incorrectly described as evidence of absence.",
-  "Use a source register that another reviewer can follow without needing access to the investigator's private notes or accounts.",
-  "Explain confidence in plain language and state what additional lawful evidence would raise or lower that confidence.",
-  "Avoid contacting a subject or third party where doing so could create a safety risk, compromise a lawful process or disclose confidential information.",
-  "Verify that a proposed research method does not require impersonation, unauthorized account access, covert tracking or bypassing technical controls.",
-  "When a client supplies screenshots, ask for the original file or export where possible and note what the screenshot cannot establish.",
-  "Check the provenance of third-party databases and explain their update frequency, coverage limits and possible matching errors.",
-  "For cross-border questions, identify which jurisdiction holds the relevant record and refer legal interpretation to qualified local counsel.",
-  "Use neutral language in working notes; avoid turning suspicion, association or an unverified allegation into a statement of fact.",
-  "Keep sensitive working material access-limited, encrypted where appropriate and retained only for the agreed period.",
-  "Before accepting an assignment, confirm the lawful purpose, authority to instruct, scope, deliverables, fees and stop conditions.",
-  "If two credible sources conflict, preserve both, compare their dates and definitions, and describe the discrepancy without forcing a conclusion.",
-  "Do not infer someone's location, relationships, health, beliefs or private activities from weak digital signals or unrelated public data.",
-  "Separate a lead that may justify further lawful inquiry from a finding that is sufficiently corroborated to include in a final report.",
-  "Use a documented handoff when a matter requires a lawyer, licensed investigator, forensic examiner or law-enforcement channel.",
-  "Review every proposed conclusion against the actual source material and remove claims that depend on an unsupported assumption.",
-  "Give the client a clear account of what was searched, what was not searched and why particular information was excluded.",
-  "Plan the end of the assignment at the beginning: define secure delivery, access removal, retention and verified deletion of working copies.",
-  "Make the report useful to a decision-maker by connecting each verified fact to the original question while preserving uncertainty and context.",
-  "Before closing the file, conduct a relevance review: remove unrelated details, confirm every citation and state the limits of any unresolved question."
- ]
- lens = lenses[angle_index]
- cycle_note = f" This is installment {cycle + 1} in the subject series; it uses a separate case lens and should be read on its own rather than as a finding about any real person." if cycle else ""
- description = f"{topic.title()} — {angle.lower()}: a focused private-investigation guide covering lawful scope, source selection, verification, privacy limits and reporting."
- if cycle:
-  description += f" Installment {cycle + 1} examines a different case-planning lens."
- headings = [
-  f"{topic.title()}: define the question and the boundary",
-  f"{angle}: select records that can answer the question" + (f" · series installment {cycle + 1}" if cycle else ""),
-  f"{topic.title()}: test identity, date and source reliability",
-  f"{angle}: protect privacy and manage uncertainty" + (f" · series installment {cycle + 1}" if cycle else ""),
-  f"{topic.title()}: apply the method to a case file",
-  f"{angle}: prepare a report that can be checked" + (f" · series installment {cycle + 1}" if cycle else "")
- ]
- paragraphs = [
-  f"For {topic}, begin by translating the client's concern into a narrow, answerable question. {question.capitalize()}. The {angle.lower()} perspective is useful here because it makes the purpose, relevant time period and decision that follows explicit. {lens}",
-  f"The source plan for {topic} may include {records}. For each item, record who issued it, where it was obtained, its date and any restriction on use. Under a {angle.lower()} approach, prioritize sources that directly address the question and explain why secondary summaries are included. {lens}",
-  f"Verification should be repeatable: {checks}. Compare identifiers and dates before treating two records as connected. For {topic}, note whether the material is first-hand, independently corroborated or merely a lead; the {angle.lower()} lens should make that distinction visible to the next reviewer. {lens}",
-  f"Important limits for {topic} include {risks}. A responsible investigator does not fill gaps with inference, use intrusive methods to obtain restricted information or collect irrelevant personal details. The {angle.lower()} approach requires recording uncertainty and the reason a source was not pursued. {lens}",
-  f"{scenario} Applied to {topic}, this example shows why a case note should identify the question, the original source, the observation, the date and the remaining uncertainty. The {angle.lower()} lens adds a separate check: explain what evidence could contradict the current interpretation before it is accepted. {lens}",
-  f"A useful report on {topic} should provide {deliverable}. Organize it so a client can trace each material statement to its source, distinguish fact from interpretation and see what remains unresolved. For this {angle.lower()} edition, include a short methodology note, excluded material and proportionate next steps. {lens}"
- ]
- if cycle:
-  # The repeat edition adds topic-specific case analysis rather than a cosmetic part number.
-  edition_cases = ["Trace a disputed profile by preserving its exact public URL and collection date, then compare relevant statements with an independent organizational source. Treat a matching display name as an unresolved lead rather than proof of identity.","Resolve conflicting registry extracts by checking filing numbers, effective dates and correction notices. Report historical appointments separately from current status so the chronology does not imply present control.","Separate account ownership, public association and verified legal identity into three distinct questions. Compare only relevant public disclosures and exclude unrelated personal information from the findings.","Reconstruct a cross-platform timeline using original exports and source time zones. Preserve both displayed and normalized timestamps, including daylight-saving adjustments, instead of forcing an artificial sequence.","Trace a repeated allegation to its earliest accessible publication and inspect its cited primary evidence. Multiple websites repeating one source do not amount to independent corroboration.","Assess supplied screenshots against original exports where lawfully available. Record missing context and avoid claiming that an image alone proves authorship, completeness or the surrounding conversation.","Disambiguate similarly named companies using registration numbers, jurisdiction, filing dates and address history. Keep near-matches in an excluded-leads note rather than combining their records.","Build a neutral statement matrix for a payment dispute, recording each account, date, communication channel and corroborating document. Describe contradictions without inferring intent from inconsistency alone.","Audit every material report sentence against its source register. Remove unsupported conclusions and label observations, interpretations and unresolved questions separately.","Distinguish public-record entries for people with similar names using only relevant, lawful identifiers. Exclude records that cannot be confidently attributed instead of assembling a misleading composite profile.","Test a commercial database against a sample of originating public records and document its coverage and update cycle. Use the vendor's index to locate sources, not as the final authority.","Prepare an evidence handoff for a receiving professional by agreeing the questions, source references and file format in advance. Refer legal conclusions and specialist interpretations to qualified advisers.","Preserve successive versions of a changing public profile with separate collection dates. Do not infer who changed the page or why without platform records that establish that fact.","Check a questionable scanned document through the issuing body's verification process and seek a certified copy where available. Describe visible anomalies without treating appearance alone as proof of forgery.","Document the exact databases, jurisdictions and date ranges searched when a record is not found. State that it was not located in the sources searched, not that the event never occurred.","Confirm the instructing party's authority, legitimate purpose and intended use before collecting information. Pause or decline the assignment if authority remains unclear.","Narrow an overbroad background request to the specific business or safety question. Exclude unrelated family, lifestyle and sensitive details and document why they are disproportionate.","Map citation dependencies when two documents appear to corroborate one another. If both rely on the same press release, count the origin once and seek an independent record.","Investigate clock discrepancies by recording device time, server time, offset and available synchronization details. Preserve original values and explain plausible causes without selecting an unsupported one.","For a cross-border matter, identify each jurisdiction's registry, record type and access rules. Separate factual extracts from legal-effect questions referred to qualified local counsel.","Authenticate an anonymous post before relying on it by examining provenance and seeking independent corroboration. If it cannot be verified, retain it only as an unconfirmed lead.","Reject offers to obtain restricted account data through informal access or credential sharing. Direct the client to lawful platform, regulatory or legal processes instead.","Pause collection when the client changes the assignment question and document the revised purpose. Obtain written scope approval before gathering new data categories or continuing under altered instructions.","Record a source correction published after the research date and identify which statements it affects. Distinguish information available at the time from later corrections.","Prepare role-appropriate report copies for different recipients, removing unnecessary personal information from each. Record distribution, access expectations and retention responsibilities.","Close a case by inventorying approved storage locations, removing unnecessary collaborator access and applying documented retention instructions. Record verified deletion or the lawful reason material remains preserved."]
-  edition_case = edition_cases[topic_index]
-  case_notes = cycle_case_notes("Private Investigator", topic_index, cycle, angle_index)
-  paragraphs = [p + " Case-file analysis: " + case_notes[idx] + cycle_note for idx, p in enumerate(paragraphs)]
- body = '<p class="article-intro">'+e(f"This guide examines {topic} through the lens of {angle.lower()}. It addresses a distinct investigative planning question, explains which sources can help answer it and sets out how to document limits without overstating what the evidence proves." + cycle_note)+'</p>'
- body += "".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paragraphs))
- canonical = base + "/blog/" + article_slug + "/"
- schema = json.dumps({"@context":"https://schema.org","@type":"Article","headline":title,"description":description,"author":{"@type":"Organization","name":"Zenith Hackers"},"mainEntityOfPage":canonical},ensure_ascii=False)
- return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+e(title)+""" | Zenith Hackers</title><meta name="description" content=\""""+e(description)+"""\"><meta name="robots" content="index,follow"><link rel="canonical" href=\""""+canonical+"""\"><script type="application/ld+json">"""+schema+"""</script><style>body{margin:0;background:#0b1220;color:#e9eef8;font:17px/1.75 system-ui}header,main,footer{max-width:850px;margin:auto;padding:24px}a{color:#63e6be}header{border-bottom:1px solid #26334a}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15}h2{margin-top:2em;color:#a7f3d0}article{background:#111b2e;border:1px solid #26334a;border-radius:18px;padding:clamp(20px,4vw,42px)}.cta{background:#142c35;border:1px solid #2c7467;border-radius:14px;padding:22px;margin-top:28px}</style></head><body><header><a href="../../">ZENITH HACKERS · INTELLIGENCE</a><p><a href="../../">Home</a> / <a href="../../blog/">Blog</a> / Private Investigator</p></header><main><article><p><strong>Private Investigator</strong> · Article """+str(article_number if article_number is not None else local_n)+"""</p><h1>"""+e(title)+"""</h1><p>"""+e(description)+"""</p>"""+body+"""<div class="cta"><h2>Need help with a lawful investigation?</h2><p>Discuss the lawful purpose, scope, privacy boundaries and reporting requirements before any work begins. Never send passwords, recovery codes or private account credentials.</p><p><a href="../../#contact">Request a consultation</a> · <a href="mailto:support@zenithhackers.com">support@zenithhackers.com</a></p></div></article><section class="public-comments"><h2>Public comments &amp; reviews</h2><p>Comments are public. Sign in with GitHub if prompted; please never post passwords, recovery codes or private account credentials.</p><script src="https://utteranc.es/client.js" repo="samuel2samwell-dot/How-to-hire-a-hackers-" issue-term="pathname" label="public-feedback" theme="github-dark" crossorigin="anonymous" async></script></section></main><footer><a href="../../#contact">Contact</a> · <a href="../../blog/">All articles</a> · Educational information only.</footer></body></html>"""
+CATEGORY_ARCHITECTURES = {
+ "Cybersecurity": ["Define the asset and security decision","Map the control boundary","Examine operational evidence","Test exposure and failure modes","Prioritize remediation by impact","Record ownership and retest criteria"],
+ "Crypto Investigations": ["Identify the chain, asset and transaction question","Reconstruct the on-chain movement","Separate address activity from identity","Assess attribution and evidence gaps","Preserve transaction-level references","Prepare a bounded investigative finding"],
+ "Private Investigation": ["Set the lawful question and scope","Choose proportionate source material","Resolve identity and chronology carefully","Test competing explanations","Protect privacy throughout collection","Write findings with traceable sources"],
+ "Asset Tracing": ["Define the asset and relevant ownership date","Establish the legal-entity identity","Follow recorded interests and transfers","Test the strength of each asset lead","Separate ownership from recovery prospects","Prepare a jurisdiction-aware asset schedule"],
+ "Ethical Hacking": ["Confirm authority and rules of engagement","Map the approved attack surface","Validate findings safely","Measure practical impact","Coordinate remediation with system owners","Document retesting and closure"],
+ "Blockchain Intelligence": ["Specify the network and analytical question","Verify transaction and contract identifiers","Interpret graph and clustering signals","Evaluate labels and attribution confidence","Preserve reproducible on-chain evidence","Explain analytical limits in the report"],
+ "Online Fraud Prevention": ["Identify the suspicious request or interaction","Preserve original communication evidence","Verify payment and account events","Contain further exposure","Use official reporting and recovery channels","Build a prevention checklist from the incident"],
+ "Digital Privacy": ["Identify the data and purpose","Map collection and sharing paths","Review permissions and account exposure","Reduce unnecessary retention","Check recovery and deletion controls","Document proportionate privacy choices"],
+ "Security News": ["Locate the primary announcement","Establish the publication and revision timeline","Verify affected products and versions","Separate confirmed facts from claims","Assess operational relevance","Publish a dated and sourced summary"],
+ "Offshore Legal Topics": ["Identify the jurisdiction and legal question","Locate the current primary rule","Verify the relevant entity or filing","Compare effective dates and local definitions","Identify questions requiring local advice","Prepare a source-led compliance note"],
+ "Hire a Hacker": ["Define the authorized security objective","Confirm target ownership and scope","Select non-destructive validation methods","Assess evidence and severity","Agree remediation and retesting","Close the engagement securely"],
+ "Private Investigator": ["Frame the client's factual question","Select lawful and relevant records","Verify identity, dates and provenance","Evaluate uncertainty and alternative explanations","Protect sensitive information","Prepare a source-indexed report"],
+ "News": ["Find the originating report or notice","Build a dated event sequence","Check names, figures and affected parties","Distinguish verified facts from developing claims","Explain the significance and uncertainty","Update the record as evidence changes"]
+}
 
+CATEGORY_FOCUSES = {
+ "Cybersecurity": ["asset inventory drift","privileged access changes","backup restoration evidence","endpoint coverage gaps","identity-provider configuration","supplier dependency exposure","logging retention mismatches","cloud permission inheritance","patch deployment exceptions","incident timeline conflicts","network segmentation evidence","control-owner accountability"],
+ "Crypto Investigations": ["network-specific transaction tracing","custodial exchange deposits","cross-chain bridge activity","token contract verification","wallet-label provenance","transaction fee reconciliation","pending and replaced transfers","service-address attribution limits","block timestamp interpretation","analytics-cluster confidence","exchange record requests","victim evidence preservation"],
+ "Private Investigation": ["similar-name disambiguation","dated profile preservation","source independence","public-record correction history","cross-platform chronology","database provenance","scope proportionality","report language review","recipient-specific disclosure","unavailable-record reporting","cross-border source limits","case closure and retention"],
+ "Asset Tracing": ["legal-entity disambiguation","historical property extracts","beneficial ownership disclosures","secured-interest records","corporate predecessor mapping","cross-border filing dates","joint ownership interests","registry status changes","valuation-date consistency","nominee allegations","asset lead confidence","recovery expectation limits"],
+ "Ethical Hacking": ["scope boundary verification","third-party hosted assets","test-account privilege levels","non-destructive proof of concept","production rate limits","test-window coordination","scanner false positives","environment-specific retesting","secret exposure handling","cloud policy inheritance","dependency reachability","authorization expiry"],
+ "Blockchain Intelligence": ["contract address disambiguation","shared-service address activity","bridge event pairing","cluster heuristic provenance","explorer data completeness","token migration mapping","label revision history","block reorganization handling","graph hop limits","internal call visibility","community label reliability","timestamp conventions"],
+ "Online Fraud Prevention": ["spoofed support contact","marketplace payment confirmation","one-time-code requests","recovery-fee solicitation","changed payment instructions","lookalike login pages","account takeover signals","invoice substitution","remote-access pressure","evidence before platform reports","trusted-channel verification","post-incident safeguards"],
+ "Digital Privacy": ["overbroad mobile permissions","public document links","browser extension access","cloud backup retention","account recovery details","third-party data exports","active session review","location sharing defaults","metadata in shared files","consent records","deletion verification","least-privilege settings"],
+ "Security News": ["vendor advisory revisions","affected-version boundaries","researcher disclosure timelines","confirmed exploitation status","withdrawn patches","regulatory clarification","third-party component exposure","incident metric definitions","mitigation side effects","unsupported product branches","primary-source corrections","conflicting reported figures"],
+ "Offshore Legal Topics": ["registry filing format changes","rule commencement dates","local ownership thresholds","regulator guidance revisions","formal record-access procedures","tax-residency fact patterns","entity status terminology","cross-border document authentication","sanctions-list update dates","retention obligations","local counsel referral points","jurisdiction-specific definitions"],
+ "Hire a Hacker": ["written authorization detail","asset ownership confirmation","staging and production boundaries","safe test data","proof-of-concept constraints","third-party service exclusions","severity evidence","remediation validation","test artifact cleanup","emergency stop conditions","scope amendments","secure report delivery"],
+ "Private Investigator": ["identity claim corroboration","source citation chains","time-zone normalization","registry extract corrections","screenshot context","commercial database testing","unrelated-data exclusion","neutral report wording","authority to instruct","unavailable source boundaries","cross-border legal referral","secure file closure"],
+ "News": ["primary-source attribution","revision chronology","affected-version checks","incident terminology","independent corroboration","date and time normalization","superseded statements","measurement definitions","vendor response status","regulatory updates","confidence attribution","follow-up verification"]
+}
+
+def article_page(title, cat, topic, article_slug, category_index, include_service_guidance=False, article_number=None):
+    topic_list = extra_series[cat]["topics"] if include_service_guidance else cats[cat]
+    topic_index = (category_index - 1) % len(topic_list)
+    angle_index = ((category_index - 1) // len(topic_list)) % len(extra_angles if include_service_guidance else angles)
+    angle_list = extra_angles if include_service_guidance else angles
+    angle = angle_list[angle_index]
+    cycle = (category_index - 1) // (len(topic_list) * len(angle_list))
+    question, records, checks, risks, deliverable, scenario = topic_profile(topic, cat, category_index)
+    architecture = CATEGORY_ARCHITECTURES.get(cat, CATEGORY_ARCHITECTURES["Cybersecurity"])
+    focuses = CATEGORY_FOCUSES.get(cat, CATEGORY_FOCUSES["Cybersecurity"])
+    focus = focuses[(topic_index * 7 + angle_index * 3 + cycle * 5) % len(focuses)]
+    case_notes = cycle_case_notes(cat, topic_index, cycle, angle_index)
+    if not case_notes or (len(case_notes) == 1 and "specific question" in case_notes[0]):
+        case_notes = [
+            scenario,
+            f"For {topic}, compare the original record with its issuing source and retain the retrieval date.",
+            f"For {cat}, document the method used to verify {focus} and what the available material cannot establish.",
+            f"Where {topic} records conflict, preserve both versions and identify the precise unresolved difference.",
+            f"A reviewer should be able to reproduce the check for {focus} without relying on an undocumented assumption.",
+            f"The final record for {topic} should identify the source, date, decision relevance and remaining limitation."
+        ]
+    # Six subject-led sections replace the former shared prose blocks; each section has a distinct editorial job.
+    paragraphs = [
+        f"This article concentrates on {focus} within {topic}. Before collecting anything, answer this question: {question.capitalize()}. Define the relevant asset or person, the period under review and the decision the work is intended to support. {case_notes[0]}",
+        f"The evidence set for {topic} should be selected for its ability to answer the defined question, not for volume. Relevant material may include {records}. For each item, preserve its issuer, identifier, retrieval date and access conditions. {case_notes[1]}",
+        f"Verification of {focus} requires more than matching a name or accepting a summary. A defensible check should {checks}. Record the exact comparison performed, the result and whether another independent source supports it. {case_notes[2]}",
+        f"The main analytical risk in {topic} is that {risks}. Treat missing information as a limitation, not as permission to infer an answer. Consider at least one plausible alternative explanation and state what evidence would distinguish it. {case_notes[3]}",
+        f"Consider this subject-specific situation: {scenario} In the case record, identify the original observation, the source that supports it, the date it was obtained and the question it leaves open. {case_notes[4]}",
+        f"A useful outcome for {focus} is not an unsupported conclusion but a decision-ready record. It should contain {deliverable}. Separate verified facts from interpretation, identify material not examined and make the next action proportionate to the evidence. {case_notes[5]}"
+    ]
+    headings = [
+        architecture[0] + f": {focus}",
+        architecture[1],
+        architecture[2],
+        architecture[3],
+        architecture[4],
+        architecture[5]
+    ]
+    # The chosen editorial angle changes the central question and section ordering, not merely the article label.
+    if angle_index % 3 == 1:
+        headings[1], headings[2] = headings[2], headings[1]
+        paragraphs[1], paragraphs[2] = paragraphs[2], paragraphs[1]
+    elif angle_index % 3 == 2:
+        headings[3], headings[4] = headings[4], headings[3]
+        paragraphs[3], paragraphs[4] = paragraphs[4], paragraphs[3]
+    intro = (f"This {cat.lower()} analysis examines {topic} through the specific issue of {focus}. "
+             f"It explains the records that can answer the question, the checks that can challenge an initial interpretation, "
+             f"and the limits that should remain visible in any resulting decision.")
+    description = f"{topic.title()} and {focus} in {cat.lower()}: a subject-led analysis of evidence, verification, practical limits and reporting."
+    if cycle:
+        description += f" This edition examines a different {angle.lower()} perspective."
+    body = '<p class="article-intro">' + e(intro) + '</p>'
+    body += "".join("<h2>" + e(h) + "</h2><p>" + e(p) + "</p>" for h, p in zip(headings, paragraphs))
+    canonical = base + "/blog/" + article_slug + "/"
+    schema = json.dumps({"@context":"https://schema.org","@type":"Article","headline":title,"description":description,"author":{"@type":"Organization","name":"Zenith Hackers"},"mainEntityOfPage":canonical}, ensure_ascii=False)
+    cta_heading = "Need help with an authorized security review?" if cat in ("Hire a Hacker", "Ethical Hacking", "Cybersecurity") else "Need help with a lawful, evidence-led engagement?"
+    cta_text = "Confirm system ownership, written authorization, testing boundaries and stop conditions before any technical activity." if cat in ("Hire a Hacker", "Ethical Hacking", "Cybersecurity") else "Agree the legitimate purpose, source boundaries, privacy safeguards and reporting requirements before any research begins."
+    return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>""" + e(title) + """ | Zenith Hackers</title><meta name="description" content=\"""" + e(description) + """\"><meta name="robots" content="index,follow"><link rel="canonical" href=\"""" + canonical + """\"><script type="application/ld+json">""" + schema + """</script><style>body{margin:0;background:#0b1220;color:#e9eef8;font:17px/1.75 system-ui}header,main,footer{max-width:850px;margin:auto;padding:24px}a{color:#63e6be}header{border-bottom:1px solid #26334a}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15}h2{margin-top:2em;color:#a7f3d0}article{background:#111b2e;border:1px solid #26334a;border-radius:18px;padding:clamp(20px,4vw,42px)}.cta{background:#142c35;border:1px solid #2c7467;border-radius:14px;padding:22px;margin-top:28px}</style></head><body><header><a href="../../">ZENITH HACKERS · INTELLIGENCE</a><p><a href="../../">Home</a> / <a href="../../blog/">Blog</a> / """ + e(cat) + """</p></header><main><article><p><strong>""" + e(cat) + """</strong> · Article """ + str(article_number if article_number is not None else category_index) + """</p><h1>""" + e(title) + """</h1><p>""" + e(description) + """</p>""" + body + """<div class="cta"><h2>""" + e(cta_heading) + """</h2><p>""" + e(cta_text) + """ Never send passwords, recovery codes, seed phrases or private account credentials.</p><p><a href="../../#contact">Request a consultation</a> · <a href="mailto:support@zenithhackers.com">support@zenithhackers.com</a></p></div></article><section class="public-comments"><h2>Public comments &amp; reviews</h2><p>Comments are public. Sign in with GitHub if prompted; never post passwords, recovery codes, seed phrases or private account credentials.</p><script src="https://utteranc.es/client.js" repo="samuel2samwell-dot/How-to-hire-a-hackers-" issue-term="pathname" label="public-feedback" theme="github-dark" crossorigin="anonymous" async></script></section></main><footer><a href="../../#contact">Contact</a> · <a href="../../blog/">All articles</a> · Educational information only.</footer></body></html>"""
+
+def private_investigator_page(title, topic, article_slug, n, article_number=None):
+    return article_page(title, "Private Investigator", topic, article_slug, n, True, article_number)
 
 def distinct_category_page(title, cat, topic, article_slug, category_index, include_service_guidance=False, article_number=None):
- topic_list = extra_series[cat]["topics"] if include_service_guidance else cats[cat]
- angle_list = extra_angles if include_service_guidance else angles
- angle_index = ((category_index - 1) // len(topic_list)) % len(angle_list)
- cycle = (category_index - 1) // (len(topic_list) * len(angle_list))
- angle = angle_list[angle_index]
- question, records, checks, risks, deliverable, scenario = topic_profile(topic, cat, category_index)
- lens = f"For this {angle.lower()} treatment of {topic}, keep the assignment's purpose, source date, verification method and unresolved questions visible to the reader."
- cycle_note = f" Edition {cycle + 1} addresses a separate case-planning perspective." if cycle else ""
- description = f"{topic.title()} in {cat.lower()}: {angle.lower()} with relevant source records, verification steps, privacy boundaries and reporting limits.{cycle_note}"
- headings = [
-  f"{cat}: frame the {topic} question",
-  f"{topic.title()}: choose relevant records for {angle.lower()}",
-  f"{cat}: verify dates, identifiers and source context",
-  f"{topic.title()}: recognize limitations and uncertainty",
-  f"{cat}: apply the method to a realistic decision",
-  f"{topic.title()}: document findings and next steps"
- ]
- if cycle:
-  headings = [h + f" · edition {cycle + 1}" for h in headings]
- paragraphs = [
-  f"In {cat.lower()}, a review of {topic} should begin with a specific decision rather than an open-ended search. {question.capitalize()}. The {angle.lower()} approach defines what is in scope, which period matters and who is authorized to use the result. {lens}{cycle_note}",
-  f"Within {cat}, relevant material for {topic} can include {records}. Record the issuing source, retrieval date, reference identifier and any access restriction. Prefer primary records, and explain why a secondary source is needed when an original record is unavailable. {lens}{cycle_note}",
-  f"Within {cat}, a repeatable verification process for {topic} should {checks}. Compare dates, identifiers and definitions before linking records. State whether each point is directly observed, independently corroborated or still only a lead. {lens}{cycle_note}",
-  f"The limits of a {cat.lower()} review of {topic} include {risks}. Avoid treating a database match, automated label or incomplete record as a proven conclusion. If a lawful source is unavailable, record the gap instead of trying to bypass a restriction. {lens}{cycle_note}",
-  f"{scenario} In a {angle.lower()} review of {topic}, document the original question, the record examined, the observation and the alternative explanations considered. This makes it possible for another reviewer to understand both the finding and the uncertainty. {lens}{cycle_note}",
-  f"Within {cat}, a useful deliverable for {topic} should provide {deliverable}. Separate verified observations from interpretation, identify the material not reviewed and assign proportionate next steps to an accountable owner. {lens}{cycle_note}"
- ]
- if cycle:
-  case_notes = cycle_case_notes(cat, (category_index - 1) % len(topic_list), cycle, angle_index)
-  paragraphs = [p + " Edition-specific case analysis: " + case_notes[idx] + cycle_note for idx, p in enumerate(paragraphs)]
- if include_service_guidance:
-  service_notes = {
-   "Hire a Hacker":"Confirm written authorization, named targets, permitted techniques, test windows and stop conditions before any security testing. Never test systems outside the approved scope.",
-   "Asset Tracing":"Distinguish an asset lead, a registered association and evidence of current ownership or control. Jurisdiction-specific legal conclusions require qualified local counsel.",
-   "Crypto Investigations":"Public ledger data can show visible transaction movements, but it does not by itself identify the person controlling an address or guarantee asset recovery.",
-   "News":"Use dated primary announcements, identify the affected versions or organizations and distinguish confirmed facts from preliminary reporting.",
-   "Private Investigator":"Confirm lawful purpose, scope, privacy boundaries, source restrictions and retention requirements before investigative work begins."
-  }
-  note = service_notes.get(cat, "Use proportionate methods, preserve source context and refer specialist legal or technical questions to an appropriately qualified professional.")
-  paragraphs.append(f"Category-specific safeguard for {topic}: {note} For this {angle.lower()} edition, connect that safeguard to the exact question, records and limits described above. {lens}{cycle_note}")
-  headings.append(f"{cat}: apply a subject-specific safeguard")
- body = '<p class="article-intro">'+e(f"This {cat.lower()} guide examines {topic} from the perspective of {angle.lower()}. It explains the decision to be made, the records that can support it, the checks needed to test the material and the limits that should appear in a responsible report.{cycle_note}")+'</p>'
- body += "".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paragraphs))
- canonical = base + "/blog/" + article_slug + "/"
- schema = json.dumps({"@context":"https://schema.org","@type":"Article","headline":title,"description":description,"author":{"@type":"Organization","name":"Zenith Hackers"},"mainEntityOfPage":canonical},ensure_ascii=False)
- return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+e(title)+""" | Zenith Hackers</title><meta name="description" content=\""""+e(description)+"""\"><meta name="robots" content="index,follow"><link rel="canonical" href=\""""+canonical+"""\"><script type="application/ld+json">"""+schema+"""</script><style>body{margin:0;background:#0b1220;color:#e9eef8;font:17px/1.75 system-ui}header,main,footer{max-width:850px;margin:auto;padding:24px}a{color:#63e6be}header{border-bottom:1px solid #26334a}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15}h2{margin-top:2em;color:#a7f3d0}article{background:#111b2e;border:1px solid #26334a;border-radius:18px;padding:clamp(20px,4vw,42px)}.cta{background:#142c35;border:1px solid #2c7467;border-radius:14px;padding:22px;margin-top:28px}</style></head><body><header><a href="../../">ZENITH HACKERS · INTELLIGENCE</a><p><a href="../../">Home</a> / <a href="../../blog/">Blog</a> / """+e(cat)+"""</p></header><main><article><p><strong>"""+e(cat)+"""</strong> · Article """+str(article_number if article_number is not None else category_index)+"""</p><h1>"""+e(title)+"""</h1><p>"""+e(description)+"""</p>"""+body+"""<div class="cta"><h2>Need help with a lawful, authorized engagement?</h2><p>Discuss the purpose, scope, privacy boundaries and reporting requirements before any work begins. Never send passwords, recovery codes, seed phrases or private account credentials.</p><p><a href="../../#contact">Request a consultation</a> · <a href="mailto:support@zenithhackers.com">support@zenithhackers.com</a></p></div></article><section class="public-comments"><h2>Public comments &amp; reviews</h2><p>Comments are public. Sign in with GitHub if prompted; never post passwords, recovery codes, seed phrases or private account credentials.</p><script src="https://utteranc.es/client.js" repo="samuel2samwell-dot/How-to-hire-a-hackers-" issue-term="pathname" label="public-feedback" theme="github-dark" crossorigin="anonymous" async></script></section></main><footer><a href="../../#contact">Contact</a> · <a href="../../blog/">All articles</a> · Educational information only.</footer></body></html>"""
+    return article_page(title, cat, topic, article_slug, category_index, include_service_guidance, article_number)
 
-
-def page(title,cat,topic,article_slug,n,include_service_guidance=False,category_index=None):
- category_index = category_index if category_index is not None else n
- if cat == "Private Investigator":
-  return private_investigator_page(title, topic, article_slug, category_index, n)
- return distinct_category_page(title, cat, topic, article_slug, category_index, include_service_guidance, n)
- question,records,checks,risks,deliverable,scenario=topic_profile(topic,cat,n)
- angle=angles[(n-1)%len(angles)]
- sections=[
-  ("The question this topic should answer",f"For {topic}, first decide {question}. The answer should be tied to a defined purpose, a relevant time period and a named decision-maker. Avoid expanding the review simply because additional information is easy to find."),
-  ("Sources and records to examine",f"Depending on the assignment, useful material can include {records}. Record the issuing organization, retrieval date, reference number and any access restrictions. Prefer original records over copied summaries, and collect only what is relevant to the stated purpose."),
-  ("How to verify the material",f"A sound check for {topic} should {checks}. Record the method and the result so another reviewer can repeat the check. Where the source is incomplete, say so rather than filling the gap with an assumption."),
-  ("Limitations and common errors",f"One important limitation is that {risks}. Also check for stale records, inconsistent dates, lookalike identifiers and missing context. A lead, indicator or automated score should not be presented as a proven fact without corroboration."),
-  ("A practical worked situation",f"{scenario} In this topic area, write down the question, the source examined, the observation and the confidence level separately. This creates a useful record without overstating what the material establishes."),
-  ("What a useful report should contain",f"A report about {topic} should provide {deliverable}. It should separate verified observations from interpretation, identify the sources used, state what was not checked and give proportionate next steps. Avoid promises of a particular result.")
- ]
- # Rotate the order of the middle sections to make the reading structure follow the subject's angle.
- if n%3==1: sections[1],sections[2]=sections[2],sections[1]
- if n%3==2: sections[3],sections[4]=sections[4],sections[3]
- body='<p class="article-intro">'+e(f"This {cat} article focuses on {topic}. It is written as {angle.lower()} and explains the specific questions, records and checks that matter for this subject.")+'</p>'
- body+="".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in sections)
- service_notes={
-  "Hire a Hacker":"For an authorized testing engagement, agree the targets, permitted techniques, test window, emergency contact and reporting route in writing before any activity begins. Stop if a system appears outside scope.",
-  "Private Investigator":"For investigative work, agree the lawful purpose, sources, privacy boundaries, deliverables and retention period. A public-source lead should be independently corroborated before it is relied upon.",
-  "News":"For developing stories, use dated primary announcements and distinguish confirmed facts from preliminary reports. Update the analysis when the original source changes or new evidence becomes available.",
-  "Asset Tracing":"Asset research should distinguish a record showing an association from evidence of current ownership or control. Jurisdiction-specific conclusions should be reviewed by qualified counsel.",
-  "Crypto Investigations":"Public blockchain analysis can describe visible transaction flows but cannot, by itself, identify the person controlling an address or guarantee recovery. Preserve transaction identifiers and report suspected fraud to relevant platforms and authorities."
- }
- if include_service_guidance:
-  body+="<h2>Category-specific considerations</h2><p>"+e(service_notes.get(cat,"Choose a lawful method, document permission and source limitations, and obtain qualified professional advice where the issue requires it."))+"</p>"
- canonical=base+"/blog/"+article_slug+"/"
- schema=json.dumps({"@context":"https://schema.org","@type":"Article","headline":title,"description":f"{topic.title()} in {cat.lower()}: {angle.lower()} with subject-specific sources, checks and limitations.","author":{"@type":"Organization","name":"Zenith Hackers"},"mainEntityOfPage":canonical},ensure_ascii=False)
- description=f"{topic.title()} in {cat.lower()}: {angle.lower()} with subject-specific sources, checks and limitations."
- return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+e(title)+""" | Zenith Hackers</title><meta name="description" content=\""""+e(description)+"""\"><meta name="robots" content="index,follow"><link rel="canonical" href=\""""+canonical+"""\"><script type="application/ld+json">"""+schema+"""</script><style>body{margin:0;background:#0b1220;color:#e9eef8;font:17px/1.75 system-ui}header,main,footer{max-width:850px;margin:auto;padding:24px}a{color:#63e6be}header{border-bottom:1px solid #26334a}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15}h2{margin-top:2em;color:#a7f3d0}article{background:#111b2e;border:1px solid #26334a;border-radius:18px;padding:clamp(20px,4vw,42px)}.cta{background:#142c35;border:1px solid #2c7467;border-radius:14px;padding:22px;margin-top:28px}</style></head><body><header><a href="../../">ZENITH HACKERS · INTELLIGENCE</a><p><a href="../../">Home</a> / <a href="../../blog/">Blog</a> / """+e(cat)+"""</p></header><main><article><p><strong>"""+e(cat)+"""</strong> · Guide """+str(n)+"""</p><h1>"""+e(title)+"""</h1><p>"""+e(description)+"""</p>"""+body+"""<div class="cta"><h2>Need help with a lawful investigation?</h2><p>Contact Zenith Hackers to discuss lawful research and authorized security work. Never send passwords, seed phrases, private keys or one-time codes.</p><p><a href="../../#contact">Request a consultation</a> · <a href="mailto:support@zenithhackers.com">support@zenithhackers.com</a></p></div></article><section class="public-comments"><h2>Public comments &amp; reviews</h2><p>Comments are public. Sign in with GitHub if prompted; please never post passwords, seed phrases or private keys.</p><script src="https://utteranc.es/client.js" repo="samuel2samwell-dot/How-to-hire-a-hackers-" issue-term="pathname" label="public-feedback" theme="github-dark" crossorigin="anonymous" async></script></section></main><footer><a href="../../#contact">Contact</a> · <a href="../../blog/">All articles</a> · Educational information only.</footer></body></html>"""
+def page(title, cat, topic, article_slug, n, include_service_guidance=False, category_index=None):
+    category_index = category_index if category_index is not None else n
+    return article_page(title, cat, topic, article_slug, category_index, include_service_guidance, n)
 
 from pathlib import Path
 blog=Path("blog");blog.mkdir(exist_ok=True); items=[];n=0
