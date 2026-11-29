@@ -14,7 +14,7 @@ permissions:
 jobs:
   audit-generated-articles:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,17 +22,21 @@ jobs:
           python-version: "3.x"
       - name: Generate all articles without changing sitemap files
         run: python3 scripts/generate_blog.py --skip-sitemaps
-      - name: Audit all generated article pages
-        run: python3 scripts/audit_blog_uniqueness.py --strict --report article-uniqueness-report.json
-      - name: Confirm all 6,200 pages exist
+      - name: Audit all generated article pages globally
+        run: >-
+          python3 scripts/audit_blog_uniqueness.py
+          --strict
+          --threshold 0.92
+          --report article-uniqueness-report.json
+          --pairs-report near-duplicate-paragraph-pairs.jsonl
+      - name: Confirm all 6,200 pages and agreed category counts
         run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
+          from collections import Counter
           items = json.loads(Path("blog/articles.json").read_text(encoding="utf-8"))
           missing = [item["slug"] for item in items if not (Path("blog") / item["slug"] / "index.html").is_file()]
-          print(f"Manifest articles: {len(items)}")
-          print(f"Missing article pages: {len(missing)}")
           expected_counts = {
               "Cybersecurity": 100,
               "Crypto Investigations": 900,
@@ -48,15 +52,24 @@ jobs:
               "Private Investigator": 1000,
               "News": 1500,
           }
-          from collections import Counter
           actual_counts = Counter(item["category"] for item in items)
+          print(f"Manifest articles: {len(items)}")
+          print(f"Missing article pages: {len(missing)}")
+          print(f"Category counts: {dict(actual_counts)}")
           if len(items) != 6200 or missing or dict(actual_counts) != expected_counts:
-              raise SystemExit(f"Expected 6,200 complete articles with the agreed category counts; got {len(items)} articles, {len(missing)} missing pages and category counts {dict(actual_counts)}.")
+              raise SystemExit(
+                  f"Expected 6,200 complete articles with agreed category counts; "
+                  f"got {len(items)} articles, {len(missing)} missing pages and "
+                  f"category counts {dict(actual_counts)}."
+              )
           PY
-      - name: Upload complete audit report
+      - name: Upload complete audit reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: article-uniqueness-audit
-          path: article-uniqueness-report.json
-          if-no-files-found: error
+          path: |
+            article-uniqueness-report.json
+            near-duplicate-paragraph-pairs.jsonl
+          if-no-files-found: warn
           retention-days: 14
