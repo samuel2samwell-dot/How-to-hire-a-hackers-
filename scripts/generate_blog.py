@@ -144,8 +144,8 @@ def private_investigator_page(title, topic, article_slug, n):
 
 
 def distinct_category_page(title, cat, topic, article_slug, category_index, include_service_guidance=False):
- topic_list = cats[cat] if cat in cats else extra_series[cat]["topics"]
- angle_list = angles if cat in cats else extra_angles
+ topic_list = extra_series[cat]["topics"] if include_service_guidance else cats[cat]
+ angle_list = extra_angles if include_service_guidance else angles
  angle_index = ((category_index - 1) // len(topic_list)) % len(angle_list)
  cycle = (category_index - 1) // (len(topic_list) * len(angle_list))
  angle = angle_list[angle_index]
