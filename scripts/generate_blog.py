@@ -179,109 +179,119 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
     focuses = CATEGORY_FOCUSES.get(cat, CATEGORY_FOCUSES["Cybersecurity"])
     focus = focuses[(topic_index * 7 + angle_index * 3 + cycle * 5) % len(focuses)]
     case_notes = cycle_case_notes(cat, topic_index, cycle, angle_index)
-    # Private Investigator articles use a case-specific editorial record rather than
-    # cycling the short generic notes used by the original generator.
+    # Build a 1,000-entry Private Investigator series from distinct investigative
+    # questions and evidence pathways; do not cycle a small set of generic case notes.
     if cat == "Private Investigator":
-        pi_case_records = [
-            [
-                "The assignment begins with two people who share a common name; the working question is whether the dated business record and the public profile refer to the same individual.",
-                "Collect the registry extract, the profile's original URL, the stated organization name and the dates each source was accessed; do not collect unrelated family or location details.",
-                "Compare stable identifiers such as a company number and filing date before considering descriptive similarities; record every mismatch instead of treating a partial match as confirmation.",
-                "A matching name can be coincidental, while a profile may be stale; the report must distinguish an identity lead from a verified identity finding.",
-                "The case file should show the exact claim checked, the primary record supporting or contradicting it, the comparison date and the reason any candidate match was excluded.",
-                "The client receives a narrow conclusion about the business affiliation, with unresolved identity questions listed separately from facts established by the registry."
-            ],
-            [
-                "The central issue is a disputed sequence of online statements: the investigator must establish what was publicly visible at a particular date, not infer who controlled the account.",
-                "Preserve the page address, capture date, visible publication date, surrounding context and any available platform export; keep an untouched original alongside working copies.",
-                "Compare the captured material with an independent archived or issuer-controlled source and note differences in edits, reposts and time-zone display.",
-                "A screenshot can omit replies or edits, and a display name does not establish authorship; conclusions must remain limited to the material actually authenticated.",
-                "Prepare a chronology that links each statement to its source, capture method, time reference and corroboration status, with missing context flagged for review.",
-                "The resulting report describes the sequence of public statements and explicitly avoids attributing account control without reliable independent evidence."
-            ],
-            [
-                "This review concerns a company affiliation that appears in a commercial database but is absent from the official register currently available to the client.",
-                "Obtain the database's record identifier and update date, then retrieve the relevant official filing history and any available correction notices from the registry.",
-                "Trace each database assertion to its stated source; compare entity numbers, filing status and effective dates rather than relying on similar company names.",
-                "Commercial datasets can lag behind official corrections or merge records from different entities, so absence from one current search is not proof that an earlier relationship never existed.",
-                "Document the database version, the official extracts checked, the date range covered and the exact point on which the two sources disagree.",
-                "The report classifies the affiliation as confirmed, historical, contradicted or unresolved and explains the source basis for that classification."
-            ],
-            [
-                "A client has supplied message timestamps from devices configured in different time zones; the task is to build a defensible event order without altering the originals.",
-                "Retain the native exports, device time-zone settings where lawfully available, sender and recipient fields, and the export method used for each file.",
-                "Normalize displayed times to a stated reference zone while preserving original values; compare overlapping events and identify daylight-saving transitions.",
-                "A converted timestamp can create false precision if the device clock was wrong or the export omitted metadata; report uncertainty rather than inventing an exact sequence.",
-                "The chronology should contain original time, normalized time, source file, conversion assumption and confidence note for every material event.",
-                "The client receives an event sequence with explicit clock limitations and a list of records that could resolve any remaining timing conflict."
-            ],
-            [
-                "The investigation tests whether a document supplied by a client matches a filing issued by a public authority; it does not attempt to determine authorship from appearance alone.",
-                "Record the document's reference number, issuing body, date, version and the official channel through which an authentic copy can be checked.",
-                "Verify the reference against the issuing body's record or formal confirmation process and compare all pages, annexes and later amendments.",
-                "A convincing layout, logo or scanned signature is not proof of authenticity; missing pages and superseded versions can materially change the meaning.",
-                "Create a comparison schedule that identifies matching fields, discrepancies, missing attachments and the precise official verification route used.",
-                "The finding states whether the document corresponds to an identifiable official record and reserves any legal interpretation for qualified counsel."
-            ],
-            [
-                "A research request spans two jurisdictions with different public-record access rules; the first task is to define what can lawfully be checked in each location.",
-                "List the relevant official registers, access conditions, language requirements, record dates and any formal request procedure before collecting source material.",
-                "Check each jurisdiction's own entity identifiers and filing terminology; do not assume that similarly named records have equivalent legal effect.",
-                "A missing online result may reflect access restrictions, indexing delay or a different filing system rather than the absence of an underlying record.",
-                "The source register should identify the jurisdiction, authority, search terms, date, access limitation and whether a formal request remains outstanding.",
-                "The report separates verified cross-border facts from unavailable records and sets out which questions require local professional advice."
-            ],
-            [
-                "The client wants to know whether two reports independently support the same allegation; the review focuses on source independence rather than the number of publications.",
-                "Collect the publication URLs, dates, named sources, quoted passages and any links or references each report uses to support its claims.",
-                "Trace citations backwards to the earliest identifiable source and compare wording to detect copied summaries, syndicated material or common press releases.",
-                "Several publications repeating one original assertion do not constitute several independent confirmations; unattributed sourcing further limits confidence.",
-                "Prepare a source-lineage diagram showing original statements, derivative reporting and genuinely separate corroboration, with gaps clearly marked.",
-                "The conclusion explains how many independent source paths exist and which assertions remain dependent on a single origin."
-            ],
-            [
-                "A client requests a background check but has not explained the decision it will inform; the investigator must narrow the purpose before gathering personal information.",
-                "Document the legitimate purpose, subject-matter boundaries, intended recipient, relevant period and any consent or other lawful basis required for the proposed checks.",
-                "Assess each proposed source against the stated question and exclude sensitive or unrelated information that would not change the decision.",
-                "Public accessibility alone does not make collection proportionate, and an expansive search can create misleading associations or unnecessary privacy exposure.",
-                "Keep a scope log that records each source category included or excluded and the reason it is relevant to the defined purpose.",
-                "The deliverable contains only findings necessary for the stated decision, plus a record of scope limits and excluded material."
-            ],
-            [
-                "A source page has been removed since the client first viewed it; the investigation must establish what evidence of the earlier publication remains available.",
-                "Preserve the client's original capture and URL, record when it was received, and identify any independent archive or publisher-controlled copy that can lawfully be accessed.",
-                "Compare the retained capture with any independent copy and record differences in content, date, completeness and provenance.",
-                "A later 404 response does not prove that the page never existed, while a private screenshot alone may not establish when or where it was captured.",
-                "The evidence schedule should distinguish client-supplied material, independently retrieved copies and the current availability of the source.",
-                "The report describes the historical publication evidence and its limits without speculating about why the page disappeared."
-            ],
-            [
-                "The matter turns on whether a public-record entry was later corrected; the relevant question is which version was effective on the date under review.",
-                "Retrieve the current entry, historical filing images if available, correction notice, filing receipt and the authority's stated effective-date rules.",
-                "Build a version history that distinguishes submission date, acceptance date, effective date and the date the corrected entry became visible.",
-                "A current register view may overwrite earlier details, and a correction does not necessarily mean the earlier filing was fraudulent or knowingly inaccurate.",
-                "Record each version with its source reference and explain which date governs the factual question being examined.",
-                "The finding identifies the entry applicable at the relevant time and avoids assigning intent unless separate evidence supports it."
-            ],
-            [
-                "A proposed report contains a strong allegation based mainly on circumstantial timing; the review tests whether the inference is supported by independent facts.",
-                "Separate the original observations, client interpretations, third-party statements and independently verified records before drafting the conclusion.",
-                "For each proposed inference, identify at least one alternative explanation and ask what additional record would distinguish the alternatives.",
-                "Temporal proximity alone does not establish coordination, motive or causation; a confident tone cannot compensate for a missing evidentiary link.",
-                "Use a claim matrix with columns for proposition, supporting source, contrary material, alternative explanation and confidence level.",
-                "The final report uses neutral language, states what is established and labels any remaining interpretation as provisional."
-            ],
-            [
-                "The assignment is closing and working files contain duplicate exports, personal information outside scope and material subject to a retention instruction.",
-                "Inventory the originals, working copies, transfer locations, recipient list, retention requirements and any documented preservation hold before disposition.",
-                "Reconcile file hashes or other stable identifiers where appropriate, confirm which copy is authoritative and record approved deletion or return actions.",
-                "Deleting a duplicate without checking preservation duties can damage the record, while retaining every working copy indefinitely increases exposure.",
-                "Prepare a closure register showing each file class, custodian, retention basis, recipient and final disposition.",
-                "The closure note confirms the authorized handling of case materials and identifies any records that must remain preserved under an applicable instruction."
-            ]
+        pi_questions = [
+            "whether a corporate officer's stated appointment matches the official filing history",
+            "whether two online profiles can be reliably distinguished without collecting unrelated personal details",
+            "when a public statement first appeared and whether later copies preserve its original context",
+            "whether a supplied document corresponds to a record held by the named issuing authority",
+            "whether separate publications rely on genuinely independent sources or repeat one original claim",
+            "whether a property reference identifies the same parcel across historical registry extracts",
+            "whether a chronology remains reliable when source devices use different clock settings",
+            "whether a claimed professional credential appears in the relevant issuing body's register",
+            "whether an apparent business connection is current, historical, corrected or unresolved",
+            "whether a missing online record reflects removal, access limits or an incomplete search",
+            "whether a proposed investigative step is proportionate to the client's documented purpose",
+            "whether a report's conclusion is supported by the cited records and competing explanations"
         ]
-        case_record = pi_case_records[(category_index - 1) % len(pi_case_records)]
-        case_notes = [sentence.format(topic=topic, focus=focus) for sentence in case_record]
+        pi_sources = [
+            "company-numbered registry filings and dated officer appointment notices",
+            "original profile URLs, archived page captures and issuer-controlled biographies",
+            "native message exports, visible publication dates and platform-generated activity records",
+            "document reference numbers, issuing-authority indexes and formal verification responses",
+            "article citations, named source statements, press releases and publication revision histories",
+            "land registry title numbers, parcel identifiers, deed references and search certificates",
+            "original device exports, time-zone settings, email headers and collection logs",
+            "professional register entries, certificate identifiers and published renewal conditions",
+            "historical company extracts, correction notices and effective-date statements",
+            "client-supplied URLs, archive retrieval results and official access-procedure notices",
+            "the written instruction, intended decision, relevant period and permitted source categories",
+            "the draft report, cited source register, contrary records and reviewer comments"
+        ]
+        pi_methods = [
+            "match the stable entity number first, then compare appointment dates and filing status rather than relying on similar names",
+            "compare only attributes relevant to the defined question and record why each candidate match was accepted or excluded",
+            "preserve the earliest available copy, trace reposts to their origin and keep displayed dates separate from capture dates",
+            "verify the reference through the authority's own search or formal confirmation route and compare every annex",
+            "trace each article's citations backwards and count a claim once when all versions lead to the same origin",
+            "reconcile title and parcel identifiers before comparing owner names, transfer dates or recorded interests",
+            "retain original timestamps, state the conversion zone and flag clock drift or daylight-saving uncertainty",
+            "check the register's status date, scope and renewal rules before describing a credential as current",
+            "separate submission, acceptance, correction and effective dates in a version-by-version chronology",
+            "record the exact search route and distinguish a negative result from a source that was not accessible",
+            "test each proposed source against necessity, relevance, lawful access and the intended recipient's need",
+            "map each material sentence to its supporting record and identify evidence that points in another direction"
+        ]
+        pi_risks = [
+            "a matching personal name can create a false identity link when the underlying entity identifier differs",
+            "public profile details may be stale, copied or self-described and do not independently establish account control",
+            "a screenshot can omit edits, replies or surrounding context and may not establish when it was captured",
+            "a familiar logo or signature image does not authenticate a document or establish that it remains in force",
+            "repetition across websites can look like corroboration even when every report depends on one unattributed source",
+            "historical property descriptions may change and a street address alone may identify more than one parcel",
+            "time conversion can create false precision when the original device clock or export settings are unknown",
+            "a directory entry may be incomplete or out of date and may not represent a regulated qualification",
+            "a later correction does not by itself establish that an earlier statement was knowingly false",
+            "an absent search result may reflect indexing, access restrictions, spelling variants or retention rules",
+            "information can be publicly visible yet irrelevant or excessive for the purpose the client documented",
+            "confident wording can conceal a missing evidentiary link or an untested alternative explanation"
+        ]
+        pi_outputs = [
+            "an officer-appointment table with entity number, filing date, effective date and source reference",
+            "a claim-by-claim identity comparison that records mismatches and excludes irrelevant personal data",
+            "a publication chronology showing original source, capture method, repost relationship and date uncertainty",
+            "a document-authentication schedule listing reference checks, missing pages and authority responses",
+            "a source-lineage map separating independent reporting from derivative repetition",
+            "a parcel schedule that records title identifiers, historical descriptions and unresolved boundary questions",
+            "a normalized event timeline that retains every original timestamp and conversion assumption",
+            "a credential status note tied to the register's retrieval date and the issuing body's own terminology",
+            "a version history identifying which filing applied on the material date and what later changed",
+            "a search log showing sources checked, access barriers and the limits of any negative finding",
+            "a scope register explaining why each information category was included or excluded",
+            "a proposition matrix separating established facts, contrary evidence, inference and open questions"
+        ]
+        pi_actions = [
+            "ask the registry for the underlying filing image if the online summary omits the appointment date",
+            "leave the identity unresolved when stable identifiers do not support a defensible match",
+            "seek a native export or independent archive before making a claim about authorship or timing",
+            "refer legal effect or suspected forgery to the appropriate qualified professional or authority",
+            "describe the claim as single-source reporting until independent corroboration is located",
+            "obtain the relevant historical title plan before drawing conclusions from an address match",
+            "request the original system export when the time-zone or clock assumptions materially affect sequence",
+            "contact the issuing professional body through independently verified details if the register is ambiguous",
+            "preserve both filing versions and explain their dates instead of silently replacing the earlier record",
+            "use the formal records request process where permitted rather than attempting to bypass access controls",
+            "narrow the collection plan and remove information that cannot change the stated decision",
+            "rewrite the conclusion at the confidence level supported by the records actually examined"
+        ]
+        idx = category_index - 1
+        q = pi_questions[idx % len(pi_questions)]
+        src = pi_sources[(idx * 5 + idx // 12) % len(pi_sources)]
+        method = pi_methods[(idx * 7 + idx // 11) % len(pi_methods)]
+        risk = pi_risks[(idx * 11 + idx // 13) % len(pi_risks)]
+        output = pi_outputs[(idx * 5 + idx // 7) % len(pi_outputs)]
+        action = pi_actions[(idx * 7 + idx // 5) % len(pi_actions)]
+        secondary = pi_questions[(idx * 7 + 3) % len(pi_questions)]
+        case_notes = [
+            f"The assignment is framed around a precise factual proposition: {q}. The investigator records the client's stated purpose, relevant date range and intended recipient before selecting sources. This prevents a broad request from turning into an open-ended search.",
+            f"The primary evidence pathway for this question uses {src}. Each item is logged with its issuer, stable identifier, retrieval date, access route and the specific proposition it may support. Material outside the defined question is excluded from the working file.",
+            f"The verification procedure is to {method}. The working notes preserve the actual comparison, the source version and any mismatch found; a conclusion is not upgraded merely because several secondary pages repeat the same wording.",
+            f"The principal limitation is that {risk}. The investigator tests the alternative explanation that {secondary}, then records what additional primary record would resolve the uncertainty. If that record is unavailable, the gap remains explicit.",
+            f"The case deliverable is {output}. It should allow a reviewer to retrace the source path without relying on an undocumented search, an unexplained confidence score or a personal assumption about the subject.",
+            f"If the evidence remains incomplete, the proportionate next step is to {action}. The closing note distinguishes completed checks from requests still outstanding and states which conclusions must remain provisional."
+        ]
+        pi_headings = [
+            f"Define the factual proposition: {q}",
+            f"Identify the primary records: {src}",
+            f"Apply a reproducible check: {method}",
+            f"Test the limitation: {risk}",
+            f"Prepare the case deliverable: {output}",
+            f"Set a proportionate next step: {action}"
+        ]
+        pi_intro = f"This Private Investigator article addresses a defined case question: {q}. It follows the evidence path through {src}, explains how to {method}, and identifies why {risk}. The purpose is to produce a bounded finding that can be reviewed without collecting unrelated personal information."
+        pi_description = f"Private Investigator: {q}. Reviews {src}, a reproducible verification method and the limitation that {risk}."
     if not case_notes or (len(case_notes) == 1 and "specific question" in case_notes[0]):
         case_notes = [
             scenario,
@@ -300,7 +310,7 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
         f"Consider this subject-specific situation: {scenario} In the case record, identify the original observation, the source that supports it, the date it was obtained and the question it leaves open. {case_notes[4]}",
         f"A useful outcome for {focus} is not an unsupported conclusion but a decision-ready record. It should contain {deliverable}. Separate verified facts from interpretation, identify material not examined and make the next action proportionate to the evidence. {case_notes[5]}"
     ]
-    headings = [
+    headings = pi_headings if cat == "Private Investigator" else [
         architecture[0] + f": {topic} — {focus}",
         architecture[1] + f": {topic}",
         architecture[2] + f": {focus}",
@@ -315,11 +325,11 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
     elif angle_index % 3 == 2:
         headings[3], headings[4] = headings[4], headings[3]
         paragraphs[3], paragraphs[4] = paragraphs[4], paragraphs[3]
-    intro = (f"This {cat.lower()} analysis examines {topic} through the specific issue of {focus}. "
+    intro = pi_intro if cat == "Private Investigator" else (f"This {cat.lower()} analysis examines {topic} through the specific issue of {focus}. "
              f"It explains the records that can answer the question, the checks that can challenge an initial interpretation, "
              f"and the limits that should remain visible in any resulting decision.")
-    description = f"{topic.title()} and {focus} in {cat.lower()}: a subject-led analysis of evidence, verification, practical limits and reporting."
-    if cycle:
+    description = pi_description if cat == "Private Investigator" else f"{topic.title()} and {focus} in {cat.lower()}: a subject-led analysis of evidence, verification, practical limits and reporting."
+    if cycle and cat != "Private Investigator":
         description += f" This edition examines a different {angle.lower()} perspective."
     body = '<p class="article-intro">' + e(intro) + '</p>'
     body += "".join("<h2>" + e(h) + "</h2><p>" + e(p) + "</p>" for h, p in zip(headings, paragraphs))
