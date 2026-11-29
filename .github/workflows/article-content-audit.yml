@@ -3,12 +3,10 @@ name: Audit generated article uniqueness
 on:
   push:
     branches: ["content-uniqueness-audit"]
-  pull_request:
-    branches: ["main"]
-    paths:
-      - "scripts/generate_blog.py"
-      - "scripts/audit_blog_uniqueness.py"
-      - ".github/workflows/article-content-audit.yml"
+
+concurrency:
+  group: article-content-audit-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
