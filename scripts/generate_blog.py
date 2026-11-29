@@ -228,12 +228,12 @@ blog=Path("blog");blog.mkdir(exist_ok=True); items=[];n=0
 for cat,topics in cats.items():
  count=100
  for i in range(count):
-  n+=1;topic=topics[i%len(topics)];angle=angles[(i//len(topics))%len(angles)];base_title=clean_title(topic.title()+" — "+cat);original_title=clean_title(angle+": "+topic.title()+" — "+cat);title=angle+": "+base_title;legacy_sl=slug(original_title+" "+str(n));sl=slug(base_title+" "+str(n))
-  d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n),encoding="utf-8")
+  n+=1;topic=topics[i%len(topics)];angle=angles[(i//len(topics))%len(angles)];cycle=i//(len(topics)*len(angles));base_title=clean_title(topic.title()+" — "+cat);original_title=clean_title(angle+": "+topic.title()+" — "+cat);title=angle+": "+base_title+(f" (Edition {cycle+1})" if cycle else "");legacy_sl=slug(original_title+" "+str(n));sl=slug(base_title+" "+str(n))
+  d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n,category_index=i+1),encoding="utf-8")
   if legacy_sl != sl:
    legacy=blog/legacy_sl;legacy.mkdir(parents=True,exist_ok=True);target="../"+sl+"/"
    (legacy/"index.html").write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+base+'/blog/'+sl+'/"><title>Article moved</title></head><body><p>This article has moved. <a href="'+target+'">Open the updated article</a>.</p><script>location.replace("'+target+'")</script></body></html>',encoding="utf-8")
-  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":f"{topic.title()} for {cat.lower()}: {angles[(n-1) % len(angles)].lower()} with relevant records, practical checks and clear limitations." + (f" Installment {cycle + 1} uses a distinct case-planning perspective." if cat == "Private Investigator" and cycle else "")})
+  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":f"{topic.title()} for {cat.lower()}: {angles[(n-1) % len(angles)].lower()} with relevant records, practical checks and clear limitations." + (f" Edition {cycle + 1} uses a distinct subject lens." if cycle else "")})
 
 # Additional section-specific series requested for the homepage. The original 1,000 guides above remain intact.
 extra_series = {
@@ -285,7 +285,7 @@ for cat, cfg in extra_series.items():
         d.joinpath("index.html").write_text(page(title, cat, topic, sl, n, include_service_guidance=True, category_index=i+1), encoding="utf-8")
         items.append({
           "title": title, "category": cat, "topic": topic, "slug": sl, "url": sl + "/",
-          "description": f"{topic.title()} for {cat.lower()}: {angle.lower()} with relevant records, practical checks and clear limitations."
+          "description": f"{topic.title()} for {cat.lower()}: {angle.lower()} with relevant records, practical checks and clear limitations." + (f" Edition {cycle + 1} uses a distinct subject lens." if cycle else "")
         })
 
 (blog/"articles.json").write_text(json.dumps(items,ensure_ascii=False),encoding="utf-8")
