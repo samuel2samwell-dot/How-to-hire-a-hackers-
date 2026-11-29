@@ -119,21 +119,23 @@ def private_investigator_page(title, topic, article_slug, n):
   description += f" Installment {cycle + 1} examines a different case-planning lens."
  headings = [
   f"{topic.title()}: define the question and the boundary",
-  f"{angle}: select records that can answer the question",
+  f"{angle}: select records that can answer the question" + (f" · series installment {cycle + 1}" if cycle else ""),
   f"{topic.title()}: test identity, date and source reliability",
-  f"{angle}: protect privacy and manage uncertainty",
+  f"{angle}: protect privacy and manage uncertainty" + (f" · series installment {cycle + 1}" if cycle else ""),
   f"{topic.title()}: apply the method to a case file",
-  f"{angle}: prepare a report that can be checked"
+  f"{angle}: prepare a report that can be checked" + (f" · series installment {cycle + 1}" if cycle else "")
  ]
  paragraphs = [
-  f"For {topic}, begin by translating the client's concern into a narrow, answerable question. {question.capitalize()}. The {angle.lower()} perspective is useful here because it makes the purpose, relevant time period and decision that follows explicit. {lens}{cycle_note}",
+  f"For {topic}, begin by translating the client's concern into a narrow, answerable question. {question.capitalize()}. The {angle.lower()} perspective is useful here because it makes the purpose, relevant time period and decision that follows explicit. {lens}",
   f"The source plan for {topic} may include {records}. For each item, record who issued it, where it was obtained, its date and any restriction on use. Under a {angle.lower()} approach, prioritize sources that directly address the question and explain why secondary summaries are included. {lens}",
   f"Verification should be repeatable: {checks}. Compare identifiers and dates before treating two records as connected. For {topic}, note whether the material is first-hand, independently corroborated or merely a lead; the {angle.lower()} lens should make that distinction visible to the next reviewer. {lens}",
   f"Important limits for {topic} include {risks}. A responsible investigator does not fill gaps with inference, use intrusive methods to obtain restricted information or collect irrelevant personal details. The {angle.lower()} approach requires recording uncertainty and the reason a source was not pursued. {lens}",
   f"{scenario} Applied to {topic}, this example shows why a case note should identify the question, the original source, the observation, the date and the remaining uncertainty. The {angle.lower()} lens adds a separate check: explain what evidence could contradict the current interpretation before it is accepted. {lens}",
   f"A useful report on {topic} should provide {deliverable}. Organize it so a client can trace each material statement to its source, distinguish fact from interpretation and see what remains unresolved. For this {angle.lower()} edition, include a short methodology note, excluded material and proportionate next steps. {lens}"
  ]
- body = '<p class="article-intro">'+e(f"This guide examines {topic} through the lens of {angle.lower()}. It addresses a distinct investigative planning question, explains which sources can help answer it and sets out how to document limits without overstating what the evidence proves.")+'</p>'
+ if cycle:
+  paragraphs = [p + cycle_note for p in paragraphs]
+ body = '<p class="article-intro">'+e(f"This guide examines {topic} through the lens of {angle.lower()}. It addresses a distinct investigative planning question, explains which sources can help answer it and sets out how to document limits without overstating what the evidence proves." + cycle_note)+'</p>'
  body += "".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paragraphs))
  canonical = base + "/blog/" + article_slug + "/"
  schema = json.dumps({"@context":"https://schema.org","@type":"Article","headline":title,"description":description,"author":{"@type":"Organization","name":"Zenith Hackers"},"mainEntityOfPage":canonical},ensure_ascii=False)
@@ -182,7 +184,7 @@ for cat,topics in cats.items():
   if legacy_sl != sl:
    legacy=blog/legacy_sl;legacy.mkdir(parents=True,exist_ok=True);target="../"+sl+"/"
    (legacy/"index.html").write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+base+'/blog/'+sl+'/"><title>Article moved</title></head><body><p>This article has moved. <a href="'+target+'">Open the updated article</a>.</p><script>location.replace("'+target+'")</script></body></html>',encoding="utf-8")
-  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":f"{topic.title()} for {cat.lower()}: {angles[(n-1) % len(angles)].lower()} with relevant records, practical checks and clear limitations."})
+  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":f"{topic.title()} for {cat.lower()}: {angles[(n-1) % len(angles)].lower()} with relevant records, practical checks and clear limitations." + (f" Installment {cycle + 1} uses a distinct case-planning perspective." if cat == "Private Investigator" and cycle else "")})
 
 # Additional section-specific series requested for the homepage. The original 1,000 guides above remain intact.
 extra_series = {
