@@ -1,0 +1,47 @@
+name: Audit generated article uniqueness
+
+on:
+  push:
+    branches: ["content-uniqueness-audit"]
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "scripts/generate_blog.py"
+      - "scripts/audit_blog_uniqueness.py"
+      - ".github/workflows/article-content-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-generated-articles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Generate all articles without changing sitemap files
+        run: python3 scripts/generate_blog.py --skip-sitemaps
+      - name: Audit all generated article pages
+        run: python3 scripts/audit_blog_uniqueness.py --report article-uniqueness-report.json
+      - name: Confirm all 6,200 pages exist
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          items = json.loads(Path("blog/articles.json").read_text(encoding="utf-8"))
+          missing = [item["slug"] for item in items if not (Path("blog") / item["slug"] / "index.html").is_file()]
+          print(f"Manifest articles: {len(items)}")
+          print(f"Missing article pages: {len(missing)}")
+          if len(items) != 6200 or missing:
+              raise SystemExit(f"Expected 6,200 complete article pages; got {len(items)} articles and {len(missing)} missing pages.")
+          PY
+      - name: Upload complete audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-uniqueness-audit
+          path: article-uniqueness-report.json
+          if-no-files-found: error
+          retention-days: 14
