@@ -198,12 +198,12 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
         f"A useful outcome for {focus} is not an unsupported conclusion but a decision-ready record. It should contain {deliverable}. Separate verified facts from interpretation, identify material not examined and make the next action proportionate to the evidence. {case_notes[5]}"
     ]
     headings = [
-        architecture[0] + f": {focus}",
-        architecture[1],
-        architecture[2],
-        architecture[3],
-        architecture[4],
-        architecture[5]
+        architecture[0] + f": {topic} — {focus}",
+        architecture[1] + f": {topic}",
+        architecture[2] + f": {focus}",
+        architecture[3] + f": {topic}",
+        architecture[4] + f": {focus}",
+        architecture[5] + f": {topic}"
     ]
     # The chosen editorial angle changes the central question and section ordering, not merely the article label.
     if angle_index % 3 == 1:
