@@ -78,7 +78,7 @@ def private_investigator_page(title, topic, article_slug, n):
  local_n = n - 2000
  topic_list = extra_series["Private Investigator"]["topics"]
  topic_index = (local_n - 1) % len(topic_list)
- angle_index = ((local_n - 1) // len(topic_list)) % 28
+ angle_index = ((local_n - 1) // len(topic_list)) % len(extra_angles)
  cycle = (local_n - 1) // (len(topic_list) * len(extra_angles))
  angle = extra_angles[angle_index]
  question, records, checks, risks, deliverable, scenario = topic_profile(topic, "Private Investigator", local_n)
@@ -110,7 +110,8 @@ def private_investigator_page(title, topic, article_slug, n):
   "Review every proposed conclusion against the actual source material and remove claims that depend on an unsupported assumption.",
   "Give the client a clear account of what was searched, what was not searched and why particular information was excluded.",
   "Plan the end of the assignment at the beginning: define secure delivery, access removal, retention and verified deletion of working copies.",
-  "Make the report useful to a decision-maker by connecting each verified fact to the original question while preserving uncertainty and context."
+  "Make the report useful to a decision-maker by connecting each verified fact to the original question while preserving uncertainty and context.",
+  "Before closing the file, conduct a relevance review: remove unrelated details, confirm every citation and state the limits of any unresolved question."
  ]
  lens = lenses[angle_index]
  cycle_note = f" This is installment {cycle + 1} in the subject series; it uses a separate case lens and should be read on its own rather than as a finding about any real person." if cycle else ""
