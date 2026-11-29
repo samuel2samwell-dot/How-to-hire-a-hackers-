@@ -372,13 +372,22 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
         ]
     ]
     paragraphs = [section_frames[s][(variant + (category_index // 12) + s * 2) % len(section_frames[s])] for s in range(6)]
+    editorial_context = [
+        f"For this {angle.lower()} treatment of {topic}, the evidence about {focus} must be tested against the case fact: {case_notes[0]}",
+        f"The {angle.lower()} lens changes the source decision for {topic}; the records about {focus} must be read in light of {case_notes[1]}",
+        f"In this {topic} review, {focus} is not established by a general rule: the relevant case-specific check is {case_notes[2]}",
+        f"The limit on this {angle.lower()} conclusion is specific to {topic}: {case_notes[3]} It affects the weight assigned to {focus}",
+        f"For {topic}, the decision value of {focus} depends on the deliverable and the case detail: {case_notes[4]}",
+        f"The next step for {topic} under the {angle.lower()} approach follows from {case_notes[5]} and must address {focus} without extending beyond the evidence"
+    ]
+    paragraphs = [paragraph + " " + editorial_context[index] for index, paragraph in enumerate(paragraphs)]
     headings = [
-        f"{architecture[0]} — {topic}: {case_notes[0][:72]}",
-        f"{architecture[1]} — {focus}: {case_notes[1][:72]}",
-        f"{architecture[2]} — {topic}: {case_notes[2][:72]}",
-        f"{architecture[3]} — {focus}: {case_notes[3][:72]}",
-        f"{architecture[4]} — {topic}: {case_notes[4][:72]}",
-        f"{architecture[5]} — {focus}: {case_notes[5][:72]}"
+        f"{architecture[0]} — {angle}: {topic} / {focus}",
+        f"{architecture[1]} — {topic}: {angle.lower()} evidence route",
+        f"{architecture[2]} — {focus}: {topic} verification",
+        f"{architecture[3]} — {angle.lower()} limits for {topic}",
+        f"{architecture[4]} — {focus}: decision use in {topic}",
+        f"{architecture[5]} — {topic}: {angle.lower()} next steps"
     ]
     # The chosen editorial angle changes the central question and section ordering, not merely the article label.
     if angle_index % 3 == 1:
@@ -388,12 +397,14 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
         headings[3], headings[4] = headings[4], headings[3]
         paragraphs[3], paragraphs[4] = paragraphs[4], paragraphs[3]
     intro = (
-        f"{cat} work on {topic} requires a decision about {question}. The case file begins with this specific proposition: {case_notes[0]} "
-        f"The evidence route uses {case_notes[1]} The verification step is to {checks}; its subject-specific limitation is {case_notes[3]} "
-        f"The resulting work product is {deliverable}, followed by this proportionate action: {case_notes[5]}"
+        f"This {angle.lower()} article in {cat} examines {topic} through the specific issue of {focus}. "
+        f"The question is {question}. The case evidence begins with {case_notes[0]} and follows this source route: {case_notes[1]} "
+        f"The verification is to {checks}; the limitation is {risks}. The appropriate work product is {deliverable}. "
+        f"The next action is {case_notes[5]}"
     )
     description = (
-        f"{cat} — {topic}: {question.capitalize()} Case focus: {case_notes[0]} Evidence pathway: {case_notes[1]} "
+        f"{cat} | {topic} | {angle}: {question.capitalize()} Focus: {focus}. "
+        f"Case evidence: {case_notes[0]} Source route: {case_notes[1]} "
         f"Verification: {case_notes[2]} Limitation: {case_notes[3]} Output: {deliverable}."
     )
     body = '<p class="article-intro">' + e(intro) + '</p>'
