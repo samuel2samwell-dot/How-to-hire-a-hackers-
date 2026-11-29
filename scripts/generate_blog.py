@@ -49,8 +49,11 @@ blog=Path("blog");blog.mkdir(exist_ok=True); items=[];n=0
 for cat,topics in cats.items():
  count=100
  for i in range(count):
-  n+=1;topic=topics[i%len(topics)];original_title=clean_title(angles[(i//len(topics))%len(angles)]+": "+topic.title()+" — "+cat);title=clean_title(topic.title()+" — "+cat); sl=slug(original_title+" "+str(n))
+  n+=1;topic=topics[i%len(topics)];original_title=clean_title(angles[(i//len(topics))%len(angles)]+": "+topic.title()+" — "+cat);title=clean_title(topic.title()+" — "+cat);legacy_sl=slug(original_title+" "+str(n));sl=slug(title+" "+str(n))
   d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n),encoding="utf-8")
+  if legacy_sl != sl:
+   legacy=blog/legacy_sl;legacy.mkdir(parents=True,exist_ok=True);target="../"+sl+"/"
+   (legacy/"index.html").write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+base+'/blog/'+sl+'/"><title>Article moved</title></head><body><p>This article has moved. <a href="'+target+'">Open the updated article</a>.</p><script>location.replace("'+target+'")</script></body></html>',encoding="utf-8")
   items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":"Practical guidance on "+topic+", evidence quality, responsible research and privacy."})
 
 # Additional section-specific series requested for the homepage. The original 1,000 guides above remain intact.
