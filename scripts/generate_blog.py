@@ -177,7 +177,14 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
     question, records, checks, risks, deliverable, scenario = topic_profile(topic, cat, category_index)
     architecture = CATEGORY_ARCHITECTURES.get(cat, CATEGORY_ARCHITECTURES["Cybersecurity"])
     focuses = CATEGORY_FOCUSES.get(cat, CATEGORY_FOCUSES["Cybersecurity"])
-    focus = focuses[(topic_index * 7 + angle_index * 3 + cycle * 5) % len(focuses)]
+    # Assign each edition a rotating, category-specific editorial focus.
+    # Topic + focus + angle form a broad subject space before any edition repeats.
+    focus = focuses[(category_index - 1) % len(focuses)]
+    question = f"whether {focus} is established for {topic} during the relevant period, and what evidence would distinguish the observed condition from a plausible alternative"
+    records = f"{records}; in particular, source material that can verify {focus} in the context of {topic}"
+    checks = f"test {focus} for {topic} by applying this comparison: {checks}; record the input, result and any unresolved discrepancy"
+    risks = f"the available material may not establish {focus} for {topic} because {risks}"
+    deliverable = f"a topic-specific {cat.lower()} finding on {focus}, including {deliverable}"
     case_notes = cycle_case_notes(cat, topic_index, cycle, angle_index)
     # Build a 1,000-entry Private Investigator series from distinct investigative
     # questions and evidence pathways; do not cycle a small set of generic case notes.
@@ -304,6 +311,12 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
             f"A reviewer should be able to reproduce the check for {focus} without relying on an undocumented assumption.",
             f"The final record for {topic} should identify the source, date, decision relevance and remaining limitation."
         ]
+    # Make the selected case detail operationally specific to this article's subject
+    # and focus, rather than allowing a short case-note bank to stand alone.
+    case_notes = [
+        f"{note} For this {topic} article, the point under examination is {focus}; explain how the case fact changes the source choice, verification or decision."
+        for note in case_notes
+    ]
     # A varied editorial grammar gives each article a different argument structure.
     # The variants change the reasoning sequence and the evidence being discussed;
     # they are not article-number suffixes or filler sentences.
