@@ -143,9 +143,57 @@ def private_investigator_page(title, topic, article_slug, n):
  return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+e(title)+""" | Zenith Hackers</title><meta name="description" content=\""""+e(description)+"""\"><meta name="robots" content="index,follow"><link rel="canonical" href=\""""+canonical+"""\"><script type="application/ld+json">"""+schema+"""</script><style>body{margin:0;background:#0b1220;color:#e9eef8;font:17px/1.75 system-ui}header,main,footer{max-width:850px;margin:auto;padding:24px}a{color:#63e6be}header{border-bottom:1px solid #26334a}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15}h2{margin-top:2em;color:#a7f3d0}article{background:#111b2e;border:1px solid #26334a;border-radius:18px;padding:clamp(20px,4vw,42px)}.cta{background:#142c35;border:1px solid #2c7467;border-radius:14px;padding:22px;margin-top:28px}</style></head><body><header><a href="../../">ZENITH HACKERS · INTELLIGENCE</a><p><a href="../../">Home</a> / <a href="../../blog/">Blog</a> / Private Investigator</p></header><main><article><p><strong>Private Investigator</strong> · Guide """+str(local_n)+"""</p><h1>"""+e(title)+"""</h1><p>"""+e(description)+"""</p>"""+body+"""<div class="cta"><h2>Need help with a lawful investigation?</h2><p>Discuss the lawful purpose, scope, privacy boundaries and reporting requirements before any work begins. Never send passwords, recovery codes or private account credentials.</p><p><a href="../../#contact">Request a consultation</a> · <a href="mailto:support@zenithhackers.com">support@zenithhackers.com</a></p></div></article><section class="public-comments"><h2>Public comments &amp; reviews</h2><p>Comments are public. Sign in with GitHub if prompted; please never post passwords, recovery codes or private account credentials.</p><script src="https://utteranc.es/client.js" repo="samuel2samwell-dot/How-to-hire-a-hackers-" issue-term="pathname" label="public-feedback" theme="github-dark" crossorigin="anonymous" async></script></section></main><footer><a href="../../#contact">Contact</a> · <a href="../../blog/">All articles</a> · Educational information only.</footer></body></html>"""
 
 
-def page(title,cat,topic,article_slug,n,include_service_guidance=False):
+def distinct_category_page(title, cat, topic, article_slug, category_index, include_service_guidance=False):
+ topic_list = cats[cat] if cat in cats else extra_series[cat]["topics"]
+ angle_list = angles if cat in cats else extra_angles
+ angle_index = ((category_index - 1) // len(topic_list)) % len(angle_list)
+ cycle = (category_index - 1) // (len(topic_list) * len(angle_list))
+ angle = angle_list[angle_index]
+ question, records, checks, risks, deliverable, scenario = topic_profile(topic, cat, category_index)
+ lens = f"For this {angle.lower()} treatment of {topic}, keep the assignment's purpose, source date, verification method and unresolved questions visible to the reader."
+ cycle_note = f" Edition {cycle + 1} addresses a separate case-planning perspective." if cycle else ""
+ description = f"{topic.title()} in {cat.lower()}: {angle.lower()} with relevant source records, verification steps, privacy boundaries and reporting limits.{cycle_note}"
+ headings = [
+  f"{cat}: frame the {topic} question",
+  f"{topic.title()}: choose relevant records for {angle.lower()}",
+  f"{cat}: verify dates, identifiers and source context",
+  f"{topic.title()}: recognize limitations and uncertainty",
+  f"{cat}: apply the method to a realistic decision",
+  f"{topic.title()}: document findings and next steps"
+ ]
+ if cycle:
+  headings = [h + f" · edition {cycle + 1}" for h in headings]
+ paragraphs = [
+  f"In {cat.lower()}, a review of {topic} should begin with a specific decision rather than an open-ended search. {question.capitalize()}. The {angle.lower()} approach defines what is in scope, which period matters and who is authorized to use the result. {lens}{cycle_note}",
+  f"Relevant material for {topic} can include {records}. Record the issuing source, retrieval date, reference identifier and any access restriction. Prefer primary records, and explain why a secondary source is needed when an original record is unavailable. {lens}{cycle_note}",
+  f"A repeatable verification process for {topic} should {checks}. Compare dates, identifiers and definitions before linking records. State whether each point is directly observed, independently corroborated or still only a lead. {lens}{cycle_note}",
+  f"The limits of a {cat.lower()} review of {topic} include {risks}. Avoid treating a database match, automated label or incomplete record as a proven conclusion. If a lawful source is unavailable, record the gap instead of trying to bypass a restriction. {lens}{cycle_note}",
+  f"{scenario} In a {angle.lower()} review of {topic}, document the original question, the record examined, the observation and the alternative explanations considered. This makes it possible for another reviewer to understand both the finding and the uncertainty. {lens}{cycle_note}",
+  f"A useful deliverable for {topic} should provide {deliverable}. Separate verified observations from interpretation, identify the material not reviewed and assign proportionate next steps to an accountable owner. {lens}{cycle_note}"
+ ]
+ if include_service_guidance:
+  service_notes = {
+   "Hire a Hacker":"Confirm written authorization, named targets, permitted techniques, test windows and stop conditions before any security testing. Never test systems outside the approved scope.",
+   "Asset Tracing":"Distinguish an asset lead, a registered association and evidence of current ownership or control. Jurisdiction-specific legal conclusions require qualified local counsel.",
+   "Crypto Investigations":"Public ledger data can show visible transaction movements, but it does not by itself identify the person controlling an address or guarantee asset recovery.",
+   "News":"Use dated primary announcements, identify the affected versions or organizations and distinguish confirmed facts from preliminary reporting.",
+   "Private Investigator":"Confirm lawful purpose, scope, privacy boundaries, source restrictions and retention requirements before investigative work begins."
+  }
+  note = service_notes.get(cat, "Use proportionate methods, preserve source context and refer specialist legal or technical questions to an appropriately qualified professional.")
+  paragraphs.append(f"Category-specific safeguard for {topic}: {note} For this {angle.lower()} edition, connect that safeguard to the exact question, records and limits described above. {lens}{cycle_note}")
+  headings.append(f"{cat}: apply a subject-specific safeguard")
+ body = '<p class="article-intro">'+e(f"This {cat.lower()} guide examines {topic} from the perspective of {angle.lower()}. It explains the decision to be made, the records that can support it, the checks needed to test the material and the limits that should appear in a responsible report.{cycle_note}")+'</p>'
+ body += "".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paragraphs))
+ canonical = base + "/blog/" + article_slug + "/"
+ schema = json.dumps({"@context":"https://schema.org","@type":"Article","headline":title,"description":description,"author":{"@type":"Organization","name":"Zenith Hackers"},"mainEntityOfPage":canonical},ensure_ascii=False)
+ return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+e(title)+""" | Zenith Hackers</title><meta name="description" content=\""""+e(description)+"""\"><meta name="robots" content="index,follow"><link rel="canonical" href=\""""+canonical+"""\"><script type="application/ld+json">"""+schema+"""</script><style>body{margin:0;background:#0b1220;color:#e9eef8;font:17px/1.75 system-ui}header,main,footer{max-width:850px;margin:auto;padding:24px}a{color:#63e6be}header{border-bottom:1px solid #26334a}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15}h2{margin-top:2em;color:#a7f3d0}article{background:#111b2e;border:1px solid #26334a;border-radius:18px;padding:clamp(20px,4vw,42px)}.cta{background:#142c35;border:1px solid #2c7467;border-radius:14px;padding:22px;margin-top:28px}</style></head><body><header><a href="../../">ZENITH HACKERS · INTELLIGENCE</a><p><a href="../../">Home</a> / <a href="../../blog/">Blog</a> / """+e(cat)+"""</p></header><main><article><p><strong>"""+e(cat)+"""</strong> · Guide """+str(category_index)+"""</p><h1>"""+e(title)+"""</h1><p>"""+e(description)+"""</p>"""+body+"""<div class="cta"><h2>Need help with a lawful, authorized engagement?</h2><p>Discuss the purpose, scope, privacy boundaries and reporting requirements before any work begins. Never send passwords, recovery codes, seed phrases or private account credentials.</p><p><a href="../../#contact">Request a consultation</a> · <a href="mailto:support@zenithhackers.com">support@zenithhackers.com</a></p></div></article><section class="public-comments"><h2>Public comments &amp; reviews</h2><p>Comments are public. Sign in with GitHub if prompted; never post passwords, recovery codes, seed phrases or private account credentials.</p><script src="https://utteranc.es/client.js" repo="samuel2samwell-dot/How-to-hire-a-hackers-" issue-term="pathname" label="public-feedback" theme="github-dark" crossorigin="anonymous" async></script></section></main><footer><a href="../../#contact">Contact</a> · <a href="../../blog/">All articles</a> · Educational information only.</footer></body></html>"""
+
+
+def page(title,cat,topic,article_slug,n,include_service_guidance=False,category_index=None):
+ category_index = category_index if category_index is not None else n
  if cat == "Private Investigator":
-  return private_investigator_page(title, topic, article_slug, n)
+  return private_investigator_page(title, topic, article_slug, category_index)
+ return distinct_category_page(title, cat, topic, article_slug, category_index, include_service_guidance)
  question,records,checks,risks,deliverable,scenario=topic_profile(topic,cat,n)
  angle=angles[(n-1)%len(angles)]
  sections=[
@@ -234,7 +282,7 @@ for cat, cfg in extra_series.items():
         sl = slug(base_title + " " + str(n))
         d = blog / sl
         d.mkdir(parents=True, exist_ok=True)
-        d.joinpath("index.html").write_text(page(title, cat, topic, sl, n, include_service_guidance=True), encoding="utf-8")
+        d.joinpath("index.html").write_text(page(title, cat, topic, sl, n, include_service_guidance=True, category_index=i+1), encoding="utf-8")
         items.append({
           "title": title, "category": cat, "topic": topic, "slug": sl, "url": sl + "/",
           "description": f"{topic.title()} for {cat.lower()}: {angle.lower()} with relevant records, practical checks and clear limitations."
