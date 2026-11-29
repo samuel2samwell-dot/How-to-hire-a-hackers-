@@ -24,6 +24,13 @@ def clean_title(s):
  return s
 def topic_profile(topic, cat, n):
  t=topic.lower()
+ scenarios=[
+  "For example, if the first record conflicts with a later statement, preserve both versions and explain the date and source of each rather than silently choosing one.",
+  "Where two sources disagree, check whether they describe different time periods, entities or definitions before treating the difference as evidence of misconduct.",
+  "If an important record cannot be obtained lawfully, mark the gap and identify an appropriate official or professional route instead of trying to bypass access controls.",
+  "When a conclusion depends on a third-party label or summary, retain the underlying reference and state that the label itself has not independently established the fact.",
+  "If the available material supports more than one explanation, list the alternatives and specify what additional evidence would distinguish them."
+ ]
  profiles=[
   (("incident","breach","response"),"which systems or people were affected, when the event began, and what evidence supports the current timeline","alert records, affected asset lists, authentication events, change logs, provider notices and response timestamps","compare the first alert with system logs; normalize time zones; distinguish confirmed access from attempted activity","logs may be incomplete, clocks may drift and early incident reports can contain unverified assumptions","an event timeline, affected-system register, preserved evidence list, containment decisions and unresolved questions"),
   (("wallet","blockchain","transaction","token","chain","crypto","exchange"),"which public transaction or account event needs to be explained, and which network and asset are involved","transaction hashes, block heights, token contract addresses, wallet addresses, exchange notices and dated communications","verify each identifier on the correct network; follow transaction direction and timestamps; treat address labels as leads rather than identity proof","shared services, mixers, bridges, exchange custody and incomplete labels can make attribution uncertain","a transaction table, network references, source snapshots, attribution confidence notes and a list of records only an exchange or authority can supply"),
@@ -40,7 +47,7 @@ def topic_profile(topic, cat, n):
  ]
  for terms,question,records,checks,risks,deliverable in profiles:
   if any(term in t for term in terms):
-   return question,records,checks,risks,deliverable
+   return question,records,checks,risks,deliverable,scenarios[(n-1)%len(scenarios)]
  # Category-specific fallback keeps the article grounded when no narrower profile applies.
  fallback={
   "Cybersecurity":("which business asset or control is being assessed and what risk decision depends on the result","asset inventories, configuration exports, access reviews, change records and recovery-test results","compare the observed state with an approved baseline and verify exceptions with the responsible system owner","a passing scan does not establish that a control is effective in every operating condition","an asset-specific finding, evidence reference, business impact, owner and remediation deadline"),
