@@ -1,5 +1,8 @@
-import json,re,html
+import json,re,html,argparse
 from pathlib import Path
+cli=argparse.ArgumentParser(description="Generate the blog without necessarily refreshing sitemap files.")
+cli.add_argument("--skip-sitemaps", action="store_true", help="Generate article pages and manifest but leave all sitemap files untouched.")
+args=cli.parse_args()
 base="https://samuel2samwell-dot.github.io/How-to-hire-a-hackers-"
 cats={
 "Cybersecurity":["security baseline","incident response","account protection","risk assessment","security awareness","backup planning","access control","vulnerability management","secure configuration","threat modeling"],
@@ -172,21 +175,25 @@ options='<option value="Services">Services</option>'+"".join('<option>'+e(c)+'</
 (blog/"blog.js").write_text("""(async function(){const data=await fetch('articles.json').then(r=>r.json());const q=document.querySelector('#q'),cat=document.querySelector('#cat'),res=document.querySelector('#results'),count=document.querySelector('#count'),label=document.querySelector('#page'),prev=document.querySelector('#prev'),next=document.querySelector('#next');const params=new URLSearchParams(window.location.search);const requestedCategory=params.get('category');if(requestedCategory&&Array.from(cat.options).some(o=>o.value===requestedCategory))cat.value=requestedCategory;let page=1;function render(){const term=q.value.trim().toLowerCase(),arr=data.filter(a=>(!cat.value||(cat.value==='Services'?['Hire a Hacker','Private Investigator','Asset Tracing','Crypto Investigations','Ethical Hacking','Private Investigation','Cybersecurity','Blockchain Intelligence'].includes(a.category):a.category===cat.value))&&(!term||(a.title+' '+a.category+' '+a.topic+' '+a.description).toLowerCase().includes(term))),pages=Math.max(1,Math.ceil(arr.length/18));page=Math.min(page,pages);res.innerHTML=arr.slice((page-1)*18,page*18).map(a=>'<article class="card"><small>'+a.category+'</small><h2><a href="'+a.url+'">'+a.title+'</a></h2><p>'+a.description+'</p><a href="'+a.url+'">Read guide →</a></article>').join('')||'<p>No matching articles.</p>';count.textContent=arr.length+' articles found';label.textContent='Page '+page+' of '+pages;prev.disabled=page<=1;next.disabled=page>=pages}q.addEventListener('input',()=>{page=1;render()});cat.addEventListener('change',()=>{page=1;render()});prev.onclick=()=>{page--;render();scrollTo(0,0)};next.onclick=()=>{page++;render();scrollTo(0,0)};render()})().catch(()=>document.querySelector('#results').textContent='Articles temporarily unavailable. Reload the page.')""",encoding="utf-8")
 urls=[base+"/",base+"/blog/"]+[base+"/blog/"+a["slug"]+"/" for a in items]
 # Publish standards-compliant sitemap files in chunks, plus a real sitemap index.
-# Keeping each child sitemap small makes fetch and processing more reliable.
-sitemap_dir = Path(".")
-chunk_size = 1000
-sitemap_files = []
-for start in range(0, len(urls), chunk_size):
-    part = urls[start:start + chunk_size]
-    filename = "sitemap-"+str(start // chunk_size + 1)+".xml"
-    child_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"\n".join("  <url><loc>"+html.escape(u)+"</loc></url>" for u in part)+"\n</urlset>\n"
-    (sitemap_dir / filename).write_text(child_xml, encoding="utf-8")
-    sitemap_files.append(filename)
-index_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"\n".join("  <sitemap><loc>"+base+"/"+name+"</loc></sitemap>" for name in sitemap_files)+"\n</sitemapindex>\n"
-Path("sitemap.xml").write_text(index_xml, encoding="utf-8")
-# Keep the previously submitted alias valid, but make it a real sitemap index too.
-Path("sitemap-index.xml").write_text(index_xml, encoding="utf-8")
-# Plain-text sitemap fallback: one canonical URL per line, supported by Google.
-Path("sitemap.txt").write_text("\n".join(urls) + "\n", encoding="utf-8")
-Path("robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /supabase/\nSitemap: "+base+"/sitemap.xml\n", encoding="utf-8")
+if args.skip_sitemaps:
+    print("Generated", len(items), "articles; sitemap files were left untouched.")
+else:
+    # Keeping each child sitemap small makes fetch and processing more reliable.
+    sitemap_dir = Path(".")
+    chunk_size = 1000
+    sitemap_files = []
+    for start in range(0, len(urls), chunk_size):
+        part = urls[start:start + chunk_size]
+        filename = "sitemap-"+str(start // chunk_size + 1)+".xml"
+        child_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"\n".join("  <url><loc>"+html.escape(u)+"</loc></url>" for u in part)+"\n</urlset>\n"
+        (sitemap_dir / filename).write_text(child_xml, encoding="utf-8")
+        sitemap_files.append(filename)
+    index_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"\n".join("  <sitemap><loc>"+base+"/"+name+"</loc></sitemap>" for name in sitemap_files)+"\n</sitemapindex>\n"
+    Path("sitemap.xml").write_text(index_xml, encoding="utf-8")
+    # Keep the previously submitted alias valid, but make it a real sitemap index too.
+    Path("sitemap-index.xml").write_text(index_xml, encoding="utf-8")
+    # Plain-text sitemap fallback: one canonical URL per line, supported by Google.
+    Path("sitemap.txt").write_text("\n".join(urls) + "\n", encoding="utf-8")
+    Path("robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /supabase/\nSitemap: "+base+"/sitemap.xml\n", encoding="utf-8")
 print("Generated",len(items),"articles in",len(cats),"categories and",len(sitemap_files),"child sitemaps.")
+
