@@ -6,7 +6,7 @@ from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
 
-def norm(s): return re.sub(r"\\s+", " ", s).strip().casefold()
+def norm(s): return re.sub(r"\s+", " ", s).strip().casefold()
 
 class Parser(HTMLParser):
     def __init__(self):
@@ -67,7 +67,7 @@ def scan(records, threshold, outfile, progress):
                     row={"left":{"page":a["page"],"paragraph":a["paragraph"],"category":a["category"]},
                          "right":{"page":rec["page"],"paragraph":rec["paragraph"],"category":rec["category"]},
                          "similarity":ratio,"left_text_preview":a["text"][:180],"right_text_preview":s[:180]}
-                    out.write(json.dumps(row,ensure_ascii=False)+"\\n"); matches+=1
+                    out.write(json.dumps(row,ensure_ascii=False)+"\n"); matches+=1
                     if len(examples)<30:
                         examples.append({"left_page":a["page"],"right_page":rec["page"],
                             "left_paragraph":a["paragraph"],"right_paragraph":rec["paragraph"],
