@@ -165,11 +165,11 @@ def distinct_category_page(title, cat, topic, article_slug, category_index, incl
   headings = [h + f" · edition {cycle + 1}" for h in headings]
  paragraphs = [
   f"In {cat.lower()}, a review of {topic} should begin with a specific decision rather than an open-ended search. {question.capitalize()}. The {angle.lower()} approach defines what is in scope, which period matters and who is authorized to use the result. {lens}{cycle_note}",
-  f"Relevant material for {topic} can include {records}. Record the issuing source, retrieval date, reference identifier and any access restriction. Prefer primary records, and explain why a secondary source is needed when an original record is unavailable. {lens}{cycle_note}",
-  f"A repeatable verification process for {topic} should {checks}. Compare dates, identifiers and definitions before linking records. State whether each point is directly observed, independently corroborated or still only a lead. {lens}{cycle_note}",
+  f"Within {cat}, relevant material for {topic} can include {records}. Record the issuing source, retrieval date, reference identifier and any access restriction. Prefer primary records, and explain why a secondary source is needed when an original record is unavailable. {lens}{cycle_note}",
+  f"Within {cat}, a repeatable verification process for {topic} should {checks}. Compare dates, identifiers and definitions before linking records. State whether each point is directly observed, independently corroborated or still only a lead. {lens}{cycle_note}",
   f"The limits of a {cat.lower()} review of {topic} include {risks}. Avoid treating a database match, automated label or incomplete record as a proven conclusion. If a lawful source is unavailable, record the gap instead of trying to bypass a restriction. {lens}{cycle_note}",
   f"{scenario} In a {angle.lower()} review of {topic}, document the original question, the record examined, the observation and the alternative explanations considered. This makes it possible for another reviewer to understand both the finding and the uncertainty. {lens}{cycle_note}",
-  f"A useful deliverable for {topic} should provide {deliverable}. Separate verified observations from interpretation, identify the material not reviewed and assign proportionate next steps to an accountable owner. {lens}{cycle_note}"
+  f"Within {cat}, a useful deliverable for {topic} should provide {deliverable}. Separate verified observations from interpretation, identify the material not reviewed and assign proportionate next steps to an accountable owner. {lens}{cycle_note}"
  ]
  if include_service_guidance:
   service_notes = {
