@@ -302,21 +302,23 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
             f"The final record for {topic} should identify the source, date, decision relevance and remaining limitation."
         ]
     # Six subject-led sections replace the former shared prose blocks; each section has a distinct editorial job.
+    # Each section now starts from a category-specific case fact, then explains its
+    # consequence for this topic. This replaces the repeated six-paragraph shell.
     paragraphs = [
-        f"This article concentrates on {focus} within {topic}. Before collecting anything, answer this question: {question.capitalize()}. Define the relevant asset or person, the period under review and the decision the work is intended to support. {case_notes[0]}",
-        f"The evidence set for {topic} should be selected for its ability to answer the defined question, not for volume. Relevant material may include {records}. For each item, preserve its issuer, identifier, retrieval date and access conditions. {case_notes[1]}",
-        f"Verification of {focus} requires more than matching a name or accepting a summary. A defensible check should {checks}. Record the exact comparison performed, the result and whether another independent source supports it. {case_notes[2]}",
-        f"The main analytical risk in {topic} is that {risks}. Treat missing information as a limitation, not as permission to infer an answer. Consider at least one plausible alternative explanation and state what evidence would distinguish it. {case_notes[3]}",
-        f"Consider this subject-specific situation: {scenario} In the case record, identify the original observation, the source that supports it, the date it was obtained and the question it leaves open. {case_notes[4]}",
-        f"A useful outcome for {focus} is not an unsupported conclusion but a decision-ready record. It should contain {deliverable}. Separate verified facts from interpretation, identify material not examined and make the next action proportionate to the evidence. {case_notes[5]}"
+        f"{case_notes[0]} For {topic}, the decision question is {question}. Define the relevant subject, date range and permitted purpose before expanding the source set.",
+        f"{case_notes[1]} The records relevant to {topic} may include {records}. Preserve issuer, stable identifier, retrieval date and access conditions so a reviewer can distinguish an original record from a later summary.",
+        f"{case_notes[2]} Apply this verification to {focus}: {checks}. Record the comparison actually performed, the observed result and whether an independent source supports it.",
+        f"{case_notes[3]} In this {cat.lower()} context, the material limitation is {risks}. Test a plausible alternative explanation and identify the specific evidence that could resolve the uncertainty.",
+        f"{case_notes[4]} The {angle.lower()} perspective matters because {scenario} Relate the observation to {topic}, and state what it does not establish.",
+        f"{case_notes[5]} The practical work product for {focus} is {deliverable}. Separate established facts, interpretation, excluded material and outstanding actions in the final record."
     ]
     headings = pi_headings if cat == "Private Investigator" else [
-        architecture[0] + f": {topic} — {focus}",
-        architecture[1] + f": {topic}",
-        architecture[2] + f": {focus}",
-        architecture[3] + f": {topic}",
-        architecture[4] + f": {focus}",
-        architecture[5] + f": {topic}"
+        architecture[0] + f": {topic} — {focus} | {case_notes[0][:54]}",
+        architecture[1] + f": {topic} | {case_notes[1][:54]}",
+        architecture[2] + f": {focus} | {case_notes[2][:54]}",
+        architecture[3] + f": {topic} | {case_notes[3][:54]}",
+        architecture[4] + f": {focus} | {case_notes[4][:54]}",
+        architecture[5] + f": {topic} | {case_notes[5][:54]}"
     ]
     # The chosen editorial angle changes the central question and section ordering, not merely the article label.
     if angle_index % 3 == 1:
@@ -325,12 +327,16 @@ def article_page(title, cat, topic, article_slug, category_index, include_servic
     elif angle_index % 3 == 2:
         headings[3], headings[4] = headings[4], headings[3]
         paragraphs[3], paragraphs[4] = paragraphs[4], paragraphs[3]
-    intro = pi_intro if cat == "Private Investigator" else (f"This {cat.lower()} analysis examines {topic} through the specific issue of {focus}. "
-             f"It explains the records that can answer the question, the checks that can challenge an initial interpretation, "
-             f"and the limits that should remain visible in any resulting decision.")
-    description = pi_description if cat == "Private Investigator" else f"{topic.title()} and {focus} in {cat.lower()}: a subject-led analysis of evidence, verification, practical limits and reporting."
-    if cycle and cat != "Private Investigator":
-        description += f" This edition examines a different {angle.lower()} perspective."
+    intro = pi_intro if cat == "Private Investigator" else (
+        f"This {cat.lower()} article examines {topic} through {focus}. Its central question is {question}. "
+        f"The source pathway includes {records}; the verification task is to {checks}. "
+        f"It also addresses the limitation that {risks}, using the case details below to show how that issue changes the analysis."
+    )
+    description = pi_description if cat == "Private Investigator" else (
+        f"{cat}: {question.capitalize()} The article examines {topic}, including {focus}; "
+        f"it identifies the records to review ({records}) and the verification needed ({checks}). "
+        f"Key limitation: {risks}."
+    )
     body = '<p class="article-intro">' + e(intro) + '</p>'
     body += "".join("<h2>" + e(h) + "</h2><p>" + e(p) + "</p>" for h, p in zip(headings, paragraphs))
     canonical = base + "/blog/" + article_slug + "/"
