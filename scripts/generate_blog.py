@@ -27,6 +27,19 @@ def page(title,cat,topic,slug,n,include_service_guidance=False):
  "Common pitfalls include relying on screenshots without context, overlooking dates and currency units, trusting unsolicited recovery offers, or sharing more personal information than necessary. Never disclose passwords, private keys, seed phrases, one-time codes or remote-access credentials to an investigator or recovery service.",
  "Before choosing a provider, ask about experience, written scope, methodology, privacy and retention practices, pricing, conflicts of interest and report format. A responsible professional should explain what can realistically be established, what remains uncertain and which steps require a lawyer, regulator or other authorized organization."
  ]
+ openings = [
+  "A review of {topic} should begin with a clear question: what needs to be established, which records can lawfully answer it, and what decision will the findings support? For {cat}, defining those limits early helps keep the work focused and proportionate.",
+  "When examining {topic}, start by identifying the relevant people, systems, records or transactions and the period under review. In {cat}, a documented scope helps distinguish useful evidence from unrelated information.",
+  "The first challenge in {topic} is often not collecting more information, but deciding which information is reliable and relevant. This {cat} guide sets out a careful way to frame the question before drawing conclusions.",
+  "Before acting on a concern involving {topic}, write down what is known, what is still uncertain and what evidence would resolve the gap. That simple discipline is especially important when working through {cat} issues.",
+  "Good work on {topic} depends on context: dates, source reliability, permissions and the limits of each record all matter. The following {cat} guide explains how to keep those details visible throughout a review.",
+  "A practical assessment of {topic} should produce a traceable record of how each conclusion was reached. For {cat}, that means documenting sources, checking important details independently and noting unresolved questions.",
+  "People researching {topic} can easily mistake an indicator for proof. This {cat} guide focuses on verification, alternative explanations and the boundaries of what available evidence can actually show.",
+  "Start a {topic} review by setting a proportionate scope and deciding how sensitive information will be protected. These safeguards help make {cat} research more consistent, explainable and responsible.",
+  "The value of investigating {topic} comes from careful interpretation, not the volume of material collected. In {cat}, a useful process connects each record to a specific question and records its limitations.",
+  "A sound {topic} workflow should be repeatable: define the issue, identify permitted sources, verify key details and document uncertainty. This guide applies those principles to {cat}."
+ ]
+ paras[0] = openings[(n-1) % len(openings)].format(topic=topic, cat=cat)
  sections=["Understand the scope","Collect and preserve records","Interpret evidence carefully","Use a repeatable process","Avoid common risks","Choose qualified help"]
  body="".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(sections,paras))
  if include_service_guidance:
