@@ -16,7 +16,13 @@ cats={
 angles=["A beginner guide","Common mistakes to avoid","Questions to ask a professional","How to document your findings","A risk-based approach","What records can and cannot show","Planning a responsible review","How to evaluate evidence","A step-by-step overview"]
 def slug(s): return re.sub(r"[^a-z0-9]+","-",s.lower()).strip("-")
 def e(s): return html.escape(s,quote=True)
-def clean_title(s): return re.sub(r"(?i)^(?:a\s+pr(?:i|a)ctical\s+(?:field\s+guide|checklist)|a\s+practical\s+overview)\s*[:—-]?\s*", "", s).strip()
+def clean_title(s):
+ s=re.sub(r"(?i)^(?:a\s+pr(?:i|a)ctical\s+(?:field\s+guide|checklist)|a\s+practical\s+overview)\s*[:—-]?\s*", "", s).strip()
+ s=re.sub(r"(?i)\\bcyber\\s*security\\b|\\bsecurity\\b", "", s)
+ s=re.sub(r"\\s+([—–-])", r" \\1", s)
+ s=re.sub(r"([—–-])\\s+", r"\\1 ", s)
+ s=re.sub(r"\\s{2,}", " ", s).strip(" —–-")
+ return s
 def page(title,cat,topic,slug,n,include_service_guidance=False):
  framing = angles[(n-1) % len(angles)]
  desc = f"{topic.title()} for {cat.lower()}: {framing.lower()} with relevant records, practical checks and clear limitations."
