@@ -228,7 +228,7 @@ blog=Path("blog");blog.mkdir(exist_ok=True); items=[];n=0
 for cat,topics in cats.items():
  count=100
  for i in range(count):
-  n+=1;topic=topics[i%len(topics)];angle=angles[(i//len(topics))%len(angles)];cycle=i//(len(topics)*len(angles));base_title=clean_title(topic.title()+" — "+cat);original_title=clean_title(angle+": "+topic.title()+" — "+cat);title=angle+": "+base_title+" · "+cat+(f" (Edition {cycle+1})" if cycle else "");legacy_sl=slug(original_title+" "+str(n));sl=slug(base_title+" "+str(n))
+  n+=1;topic=topics[i%len(topics)];angle=angles[(i//len(topics))%len(angles)];cycle=i//(len(topics)*len(angles));base_title=clean_title(topic.title()+" — "+cat);original_title=clean_title(angle+": "+topic.title()+" — "+cat);title=angle+": "+base_title+(" · Security News" if cat == "Security News" else "")+(f" (Edition {cycle+1})" if cycle else "");legacy_sl=slug(original_title+" "+str(n));sl=slug(base_title+" "+str(n))
   d=blog/sl;d.mkdir(parents=True,exist_ok=True);(d/"index.html").write_text(page(title,cat,topic,sl,n,category_index=i+1),encoding="utf-8")
   if legacy_sl != sl:
    legacy=blog/legacy_sl;legacy.mkdir(parents=True,exist_ok=True);target="../"+sl+"/"
@@ -278,7 +278,7 @@ for cat, cfg in extra_series.items():
         angle = extra_angles[(i // len(topics)) % len(extra_angles)]
         cycle = i // (len(topics) * len(extra_angles))
         base_title = clean_title(f"{topic.title()} — {cat}" + (f" (Part {cycle + 2})" if cycle else ""))
-        title = f"{angle}: {base_title} · {cat}"
+        title = f"{angle}: {base_title}" + (f" · {cat}" if cat == "Security News" else "")
         sl = slug(base_title + " " + str(n))
         d = blog / sl
         d.mkdir(parents=True, exist_ok=True)
