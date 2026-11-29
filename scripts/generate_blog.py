@@ -98,7 +98,7 @@ def page(title,cat,topic,slug,n,include_service_guidance=False):
   "A useful review of {topic} is not a search for the largest amount of information. It is a focused process shaped by {framing_lower} and the requirements of {cat}."
  ]
  lead = lead_templates[(n-1) % len(lead_templates)].format(topic=topic,cat=cat,framing_lower=framing.lower())
- body="<p class=\\"article-intro\\">"+e(lead)+"</p>"+"".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paras))
+ body='<p class="article-intro">'+e(lead)+'</p>'+"".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paras))
  if include_service_guidance:
   service_notes = {
    "Hire a Hacker": "We can discuss authorized security testing for systems you own or have permission to test, including written scope, approved targets, safe test windows, prioritized findings and remediation guidance. Choose a provider that protects sensitive data and explains limitations; no assessment guarantees every weakness will be found.",
