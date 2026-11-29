@@ -140,7 +140,7 @@ def main():
 
     report_text = json.dumps(report, indent=2, ensure_ascii=False)
     print(report_text)
-    Path(args.report).write_text(report_text + "\\n", encoding="utf-8")
+    Path(args.report).write_text(report_text + "\n", encoding="utf-8")
     if args.strict and (duplicate_total or missing_pages or parsed_count != len(articles)):
         raise SystemExit(1)
 
