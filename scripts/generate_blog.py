@@ -18,7 +18,8 @@ def slug(s): return re.sub(r"[^a-z0-9]+","-",s.lower()).strip("-")
 def e(s): return html.escape(s,quote=True)
 def clean_title(s): return re.sub(r"(?i)^(?:a\s+pr(?:i|a)ctical\s+(?:field\s+guide|checklist)|a\s+practical\s+overview)\s*[:—-]?\s*", "", s).strip()
 def page(title,cat,topic,slug,n,include_service_guidance=False):
- desc="Practical guidance on "+topic+", evidence quality, responsible research, legal scope and privacy."
+ framing = angles[(n-1) % len(angles)]
+ desc = f"{topic.title()} for {cat.lower()}: {framing.lower()} with relevant records, practical checks and clear limitations."
  focus = {
   "Cybersecurity":"asset inventory, configuration baselines, access permissions, patch status and recovery readiness",
   "Crypto Investigations":"transaction hashes, wallet addresses, exchange communications, timestamps, network fees and public-ledger context",
@@ -76,7 +77,22 @@ def page(title,cat,topic,slug,n,include_service_guidance=False):
  ]
  paras=[variants[j][(n-1+j) % len(variants[j])].format(topic=topic,cat=cat,lens=lens) for j in range(6)]
  sections=["Understand the scope","Collect and preserve records","Interpret evidence carefully","Use a repeatable process","Avoid common risks","Choose qualified help"]
- body="".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(sections,paras))
+ heading_sets = [
+  ["Define the question","Identify useful sources","Check what the records mean","Document the method","Recognize gaps and risks","Prepare the next step"],
+  ["Start with the objective","Build a source list","Compare details before drawing conclusions","Keep a clear audit trail","Protect people and information","Summarize the result"],
+  ["Set boundaries first","Locate relevant information","Separate facts from assumptions","Make the review repeatable","Check limitations","Communicate findings responsibly"],
+  ["Plan the review","Preserve the original context","Verify important details","Record decisions as you go","Avoid preventable mistakes","Close with a practical summary"],
+  ["What needs answering?","Where reliable information may exist","How to evaluate what you find","A method another reviewer can follow","Issues that can distort the picture","Turning findings into action"]
+ ]
+ headings = heading_sets[(n-1) % len(heading_sets)]
+ lead_templates = [
+  "This guide examines {topic} in the context of {cat}. Its focus is {framing_lower}: identify the question first, then use only sources that can reasonably answer it.",
+  "The right way to approach {topic} depends on the decision being made. This {cat} guide takes the perspective of {framing_lower} and explains what to verify before acting.",
+  "Readers researching {topic} should distinguish an initial lead from a supported finding. Here, {cat} is considered through {framing_lower}, with attention to source context and practical limits.",
+  "A useful review of {topic} is not a search for the largest amount of information. It is a focused process shaped by {framing_lower} and the requirements of {cat}."
+ ]
+ lead = lead_templates[(n-1) % len(lead_templates)].format(topic=topic,cat=cat,framing_lower=framing.lower())
+ body="<p class=\\"article-intro\\">"+e(lead)+"</p>"+"".join("<h2>"+e(h)+"</h2><p>"+e(p)+"</p>" for h,p in zip(headings,paras))
  if include_service_guidance:
   service_notes = {
    "Hire a Hacker": "We can discuss authorized security testing for systems you own or have permission to test, including written scope, approved targets, safe test windows, prioritized findings and remediation guidance. Choose a provider that protects sensitive data and explains limitations; no assessment guarantees every weakness will be found.",
@@ -102,7 +118,7 @@ for cat,topics in cats.items():
   if legacy_sl != sl:
    legacy=blog/legacy_sl;legacy.mkdir(parents=True,exist_ok=True);target="../"+sl+"/"
    (legacy/"index.html").write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+base+'/blog/'+sl+'/"><title>Article moved</title></head><body><p>This article has moved. <a href="'+target+'">Open the updated article</a>.</p><script>location.replace("'+target+'")</script></body></html>',encoding="utf-8")
-  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":"Practical guidance on "+topic+", evidence quality, responsible research and privacy."})
+  items.append({"title":title,"category":cat,"topic":topic,"slug":sl,"url":sl+"/","description":f"{topic.title()} for {cat.lower()}: {angles[(n-1) % len(angles)].lower()} with relevant records, practical checks and clear limitations."})
 
 # Additional section-specific series requested for the homepage. The original 1,000 guides above remain intact.
 extra_series = {
@@ -153,7 +169,7 @@ for cat, cfg in extra_series.items():
         d.joinpath("index.html").write_text(page(title, cat, topic, sl, n, include_service_guidance=True), encoding="utf-8")
         items.append({
           "title": title, "category": cat, "topic": topic, "slug": sl, "url": sl + "/",
-          "description": f"Guidance on {topic}, lawful scope, evidence quality, privacy and practical next steps."
+          "description": f"{topic.title()} for {cat.lower()}: {angle.lower()} with relevant records, practical checks and clear limitations."
         })
 
 (blog/"articles.json").write_text(json.dumps(items,ensure_ascii=False),encoding="utf-8")
