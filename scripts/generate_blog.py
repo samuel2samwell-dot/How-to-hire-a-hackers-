@@ -78,7 +78,7 @@ def private_investigator_page(title, topic, article_slug, n):
  local_n = n - 2000
  topic_list = extra_series["Private Investigator"]["topics"]
  topic_index = (local_n - 1) % len(topic_list)
- angle_index = ((local_n - 1) // len(topic_list)) % len(extra_angles)
+ angle_index = ((local_n - 1) // len(topic_list)) % 28
  cycle = (local_n - 1) // (len(topic_list) * len(extra_angles))
  angle = extra_angles[angle_index]
  question, records, checks, risks, deliverable, scenario = topic_profile(topic, "Private Investigator", local_n)
