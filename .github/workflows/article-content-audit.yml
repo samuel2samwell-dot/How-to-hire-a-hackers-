@@ -64,12 +64,31 @@ jobs:
                   f"category counts {dict(actual_counts)}."
               )
           PY
+      - name: Package validated article pages
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          blog = Path("blog")
+          items = json.loads((blog / "articles.json").read_text(encoding="utf-8"))
+          archive = Path("all-6200-articles.zip")
+          with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=6) as z:
+              z.write(blog / "articles.json", "blog/articles.json")
+              for item in items:
+                  source = blog / item["slug"] / "index.html"
+                  if not source.is_file():
+                      raise SystemExit(f"Missing article page: {source}")
+                  z.write(source, f"blog/{item['slug']}/index.html")
+          print(f"Created {archive} with {len(items)} article pages plus the article manifest.")
+          PY
       - name: Upload complete audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: article-uniqueness-audit
           path: |
+            all-6200-articles.zip
             article-uniqueness-report.json
             near-duplicate-paragraph-pairs.jsonl
           if-no-files-found: warn
