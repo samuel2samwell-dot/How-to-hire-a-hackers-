@@ -5,8 +5,9 @@ on:
     branches: ["content-uniqueness-audit"]
 
 concurrency:
-  group: article-content-audit-${{ github.ref }}
-  cancel-in-progress: true
+  # Give each commit its own group so a newer push cannot cancel a long audit.
+  group: article-content-audit-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
