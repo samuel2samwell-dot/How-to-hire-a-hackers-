@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Global, exhaustive article uniqueness audit with streamed near-duplicate pairs."""
 from __future__ import annotations
-import argparse, bisect, collections, difflib, json, math, re
+import argparse, bisect, collections, difflib, heapq, json, math, re
 from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
@@ -52,36 +52,91 @@ def length_bounds(b, threshold):
     return max(0,(p*b+2*q-p-1)//(2*q-p)), max(b,b*(2*q-p)//p)
 
 def scan(records, threshold, outfile, progress):
-    buckets=collections.defaultdict(list); lengths=[]; matches=0; visits=0; calls=0; examples=[]
-    outfile.parent.mkdir(parents=True,exist_ok=True)
-    with outfile.open("w",encoding="utf-8") as out:
-        for i,rec in enumerate(records):
-            s=rec["text"]; lo,hi=length_bounds(len(s),threshold)
-            eligible=lengths[bisect.bisect_left(lengths,lo):bisect.bisect_right(lengths,hi)]
-            prior=sorted(j for n in eligible for j in buckets[n]); visits+=len(prior)
-            matcher=difflib.SequenceMatcher(None,"",s,autojunk=False)
+    # Collapse identical paragraph strings before similarity comparisons. Every
+    # matching unique-text pair is expanded back to its full occurrence pairs.
+    groups = collections.OrderedDict()
+    for rec in records:
+        groups.setdefault(rec["text"], []).append(rec)
+    unique = list(groups.items())
+
+    buckets = collections.defaultdict(list)
+    lengths = []
+    matches = 0
+    visits = 0
+    calls = 0
+    examples = []
+    outfile.parent.mkdir(parents=True, exist_ok=True)
+
+    def emit_pair(out, left, right, ratio):
+        nonlocal matches
+        row = {
+            "left": {"page": left["page"], "paragraph": left["paragraph"], "category": left["category"]},
+            "right": {"page": right["page"], "paragraph": right["paragraph"], "category": right["category"]},
+            "similarity": ratio,
+            "left_text_preview": left["text"][:180],
+            "right_text_preview": right["text"][:180],
+        }
+        out.write(json.dumps(row, ensure_ascii=False) + "\n")
+        matches += 1
+        if len(examples) < 30:
+            examples.append({
+                "left_page": left["page"], "right_page": right["page"],
+                "left_paragraph": left["paragraph"], "right_paragraph": right["paragraph"],
+                "left_category": left["category"], "right_category": right["category"],
+                "similarity": round(ratio, 6), "text": right["text"][:220],
+            })
+
+    with outfile.open("w", encoding="utf-8") as out:
+        for i, (s, occurrences) in enumerate(unique):
+            lo, hi = length_bounds(len(s), threshold)
+            eligible_lengths = lengths[bisect.bisect_left(lengths, lo):bisect.bisect_right(lengths, hi)]
+            # Each length bucket is already ordered by unique-text index.
+            prior = heapq.merge(*(buckets[n] for n in eligible_lengths))
+            matcher = difflib.SequenceMatcher(None, "", s, autojunk=False)
+
             for j in prior:
-                matcher.set_seq1(records[j]["text"]); calls+=1; ratio=matcher.ratio()
-                if ratio>=threshold:
-                    a=records[j]
-                    row={"left":{"page":a["page"],"paragraph":a["paragraph"],"category":a["category"]},
-                         "right":{"page":rec["page"],"paragraph":rec["paragraph"],"category":rec["category"]},
-                         "similarity":ratio,"left_text_preview":a["text"][:180],"right_text_preview":s[:180]}
-                    out.write(json.dumps(row,ensure_ascii=False)+"\n"); matches+=1
-                    if len(examples)<30:
-                        examples.append({"left_page":a["page"],"right_page":rec["page"],
-                            "left_paragraph":a["paragraph"],"right_paragraph":rec["paragraph"],
-                            "left_category":a["category"],"right_category":rec["category"],
-                            "similarity":round(ratio,6),"text":s[:220]})
-            if len(buckets[len(s)])==0: bisect.insort(lengths,len(s))
+                visits += 1
+                matcher.set_seq1(unique[j][0])
+                calls += 1
+                ratio = matcher.ratio()
+                if ratio >= threshold:
+                    left_group = unique[j][1]
+                    for left in left_group:
+                        for right in occurrences:
+                            emit_pair(out, left, right, ratio)
+
+            # Every pair within an identical-text group has ratio exactly 1.
+            if len(occurrences) > 1 and 1.0 >= threshold:
+                for left_index in range(len(occurrences)):
+                    for right_index in range(left_index + 1, len(occurrences)):
+                        emit_pair(out, occurrences[left_index], occurrences[right_index], 1.0)
+
+            if len(buckets[len(s)]) == 0:
+                bisect.insort(lengths, len(s))
             buckets[len(s)].append(i)
-            if progress and (i+1)%progress==0:
-                print(f"Paragraphs {i+1:,}/{len(records):,}; candidates={visits:,}; ratios={calls:,}; matches={matches:,}",flush=True)
-    possible=len(records)*(len(records)-1)//2
-    return {"paragraph_occurrences":len(records),"all_possible_pairs":possible,
-        "candidate_visits":visits,"full_ratio_calls":calls,
-        "candidate_reduction_percent":round((1-visits/possible)*100,3) if possible else 0,
-        "qualifying_pairs":matches,"threshold":threshold,"pairs_file":str(outfile)},examples
+
+            if progress and (i + 1) % progress == 0:
+                print(
+                    f"Unique texts {i + 1:,}/{len(unique):,}; "
+                    f"occurrences={len(records):,}; candidates={visits:,}; "
+                    f"exact ratios={calls:,}; expanded matches={matches:,}",
+                    flush=True,
+                )
+
+    possible_unique = len(unique) * (len(unique) - 1) // 2
+    possible_occurrences = len(records) * (len(records) - 1) // 2
+    return {
+        "paragraph_occurrences": len(records),
+        "unique_paragraph_texts": len(unique),
+        "all_possible_unique_text_pairs": possible_unique,
+        "all_possible_occurrence_pairs": possible_occurrences,
+        "candidate_visits": visits,
+        "full_ratio_calls": calls,
+        "candidate_reduction_percent": round((1 - visits / possible_unique) * 100, 3) if possible_unique else 0,
+        "qualifying_pairs": matches,
+        "threshold": threshold,
+        "pairs_file": str(outfile),
+    }, examples
 
 def main():
     ap=argparse.ArgumentParser()
